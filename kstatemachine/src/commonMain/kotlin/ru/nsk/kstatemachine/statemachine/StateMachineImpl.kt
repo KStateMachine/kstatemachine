@@ -339,6 +339,11 @@ internal class StateMachineImpl(
 
         val (transition, direction) = recursiveFindUniqueResolvedTransition(eventAndArgument) ?: return false
 
+        if (event is ConditionalEvent && !event.isSatisfied(this)) {
+            log { "$this rejected ${event::class.simpleName}, its condition is not satisfied" }
+            return false
+        }
+
         val transitionParams = TransitionParams(transition, direction, event, argument)
 
         @Suppress("UNCHECKED_CAST")

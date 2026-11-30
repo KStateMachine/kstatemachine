@@ -28,6 +28,30 @@ interface DataEvent<out D : Any> : Event {
 }
 
 /**
+ * Event holding a condition, which allows the sender to verify that the event is still valid at the moment
+ * when it is processed (not when it is passed to [StateMachine.processEvent]).
+ *
+ * To keep a typed event with a lambda condition use delegation:
+ * ```
+ * class Click(condition: ConditionalEvent) : ConditionalEvent by condition
+ * machine.processEvent(Click { machine -> state1 in machine.activeStates() })
+ * ```
+ * Note that bare `ConditionalEvent { ... }` instance does not have its own event type, so it only matches transitions
+ * declared for [ConditionalEvent] or its supertypes.
+ */
+fun interface ConditionalEvent : Event {
+    /**
+     * Called once per event processing, only if a transition matching the event is found (its guard is passed).
+     * If it returns false, the event is ignored as a whole, other transitions are not looked up.
+     * This function should not have side effects. As transition guards, it is evaluated again when the event is
+     * replayed by event recording feature, and exception thrown from it destroys the [StateMachine].
+     *
+     * @param machine the [StateMachine] that is processing the event. Use it only to inspect the machine.
+     */
+    suspend fun isSatisfied(machine: StateMachine): Boolean
+}
+
+/**
  * User may call [StateMachine.processEvent] with [UndoEvent] as alternative to calling [StateMachine.undo]
  */
 object UndoEvent : Event

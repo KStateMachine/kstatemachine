@@ -137,6 +137,45 @@ createStateMachine(scope) {
 A `PendingEventHandler` that silently discards events leads to undefined machine state and missing
 notifications. Prefer `queuePendingEventHandler()` unless you have a specific reason to drop events.
 
+## Conditional events
+
+A check made before calling `processEvent()` may become outdated, as the event might be queued and the state might
+change before the event is processed. `ConditionalEvent` carries its condition with it, and the machine checks it at
+the moment of processing:
+
+```kotlin
+class Click(condition: ConditionalEvent) : ConditionalEvent by condition
+
+machine.processEvent(Click { machine -> state1 in machine.activeStates() })
+```
+
+The lambda receives the machine that is processing the event, so it is easy to inspect its active states. It should
+only inspect the machine, not change it.
+
+You can also override `isSatisfied()` method in your event class:
+
+```kotlin
+class Click(private val requestId: Int) : ConditionalEvent {
+    override suspend fun isSatisfied(machine: StateMachine) = requestId == latestRequestId
+}
+```
+
+The condition is called once, after a matching transition is found (and its `guard` is passed). If it returns `false`
+the whole event is ignored: other transitions (of parent states for example) are not looked up, and `processEvent()`
+returns `ProcessingResult.IGNORED`. The event is dropped, it is not stored to be processed later.
+
+Use a transition `guard` for rules of the machine itself, and `ConditionalEvent` to check that the event is still valid
+from the sender's point of view. Like a guard, the condition should not have side effects, and an exception thrown from
+it destroys the machine.
+
+{: .note }
+A bare `ConditionalEvent { ... }` does not have its own event type. It matches `transition<ConditionalEvent>` but never
+`transition<Click>`.
+
+{: .note }
+When events are restored with `restoreByRecordedEvents()` the condition is evaluated again, same as guards.
+Events with lambda conditions are not serializable, so override `isSatisfied()` method in events that you persist.
+
 ## Event argument
 
 Usually if event may hold some data we define `Event` subclass, it is type safe. Sometimes if data is optional it may be

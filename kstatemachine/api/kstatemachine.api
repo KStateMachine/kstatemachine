@@ -56,6 +56,10 @@ public final class ru/nsk/kstatemachine/event/AutoEventImpl : ru/nsk/kstatemachi
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class ru/nsk/kstatemachine/event/ConditionalEvent : ru/nsk/kstatemachine/event/Event {
+	public abstract fun isSatisfied (Lru/nsk/kstatemachine/statemachine/StateMachine;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public abstract interface class ru/nsk/kstatemachine/event/DataEvent : ru/nsk/kstatemachine/event/Event {
 	public abstract fun getData ()Ljava/lang/Object;
 }
