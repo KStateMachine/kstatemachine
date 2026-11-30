@@ -575,6 +575,102 @@ class JoinTransitionTest : FreeSpec({
                 machine.processEvent(SwitchEventL2)
                 afterJoin.isActive.shouldBeTrue()
             }
+
+            "joinTransition fires once per join when target is inside the parallel state" {
+                lateinit var target: State
+                lateinit var jp1: IState
+                lateinit var jp2: IState
+                var triggeredCount = 0
+
+                val machine = createTestStateMachine(coroutineStarterType) {
+                    initialState("parallel", childMode = ChildMode.PARALLEL) {
+                        state("region1") {
+                            jp1 = state("jp1")
+                            target = state("target")
+                            initialState("s1") {
+                                transition<SwitchEvent> { targetState = jp1 }
+                            }
+                            target.transition<SwitchEvent> { targetState = jp1 }
+                        }
+                        state("region2") {
+                            jp2 = state("jp2")
+                            initialState("s2") {
+                                transition<SwitchEventL1> { targetState = jp2 }
+                            }
+                        }
+                        // target is inside the parallel state, so its exit does not prevent a repeated join
+                        joinTransition {
+                            joinStates = setOf(jp1, jp2)
+                            targetState = target
+                            onTriggered { ++triggeredCount }
+                        }
+                    }
+                }
+
+                machine.processEvent(SwitchEvent)
+                triggeredCount shouldBe 0
+
+                machine.processEvent(SwitchEventL1)
+                target.isActive.shouldBeTrue()
+                triggeredCount shouldBe 1
+
+                // join is able to fire again when all join states become active once more
+                machine.processEvent(SwitchEvent)
+                machine.processEvent(SwitchEventL1)
+                target.isActive.shouldBeTrue()
+                triggeredCount shouldBe 2
+            }
+
+            "joinDataTransition fires once per join when target is inside the parallel state" {
+                lateinit var target: DataState<Int>
+                lateinit var jp1: IState
+                lateinit var jp2: IState
+                var triggeredCount = 0
+                var producedCount = 0
+
+                val machine = createTestStateMachine(coroutineStarterType) {
+                    initialState("parallel", childMode = ChildMode.PARALLEL) {
+                        state("region1") {
+                            jp1 = state("jp1")
+                            target = dataState("target")
+                            initialState("s1") {
+                                transition<SwitchEvent> { targetState = jp1 }
+                            }
+                            target.transition<SwitchEvent> { targetState = jp1 }
+                        }
+                        state("region2") {
+                            jp2 = state("jp2")
+                            initialState("s2") {
+                                transition<SwitchEventL1> { targetState = jp2 }
+                            }
+                        }
+                        // target is inside the parallel state, so its exit does not prevent a repeated join
+                        joinDataTransition {
+                            joinStates = setOf(jp1, jp2)
+                            targetState = target
+                            dataProducer = { ++producedCount }
+                            onTriggered { ++triggeredCount }
+                        }
+                    }
+                }
+
+                machine.processEvent(SwitchEvent)
+                triggeredCount shouldBe 0
+
+                machine.processEvent(SwitchEventL1)
+                target.isActive.shouldBeTrue()
+                triggeredCount shouldBe 1
+                producedCount shouldBe 1
+                target.data shouldBe 1
+
+                // join is able to fire again when all join states become active once more
+                machine.processEvent(SwitchEvent)
+                machine.processEvent(SwitchEventL1)
+                target.isActive.shouldBeTrue()
+                triggeredCount shouldBe 2
+                producedCount shouldBe 2
+                target.data shouldBe 2
+            }
         }
     }
 })
