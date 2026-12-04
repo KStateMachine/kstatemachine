@@ -13,7 +13,7 @@ kotlin-language = "2.2"
 coroutines = "1.11.0"
 serialization = "1.13.0"
 
-mockk = "1.14.12"
+mockk = "1.14.13"
 kotest = "6.2.7"
 
 [libraries]
