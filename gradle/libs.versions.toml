@@ -1,7 +1,7 @@
 [versions]
 library = "0.39.1"
 
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 dokka = "2.3.0"
 binary-compatibility-validator = "0.18.2"
 kover = "0.9.11"
