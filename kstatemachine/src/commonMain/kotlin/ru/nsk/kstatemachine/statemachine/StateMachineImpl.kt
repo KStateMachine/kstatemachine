@@ -267,6 +267,10 @@ internal class StateMachineImpl(
         isRemoved
     }
 
+    override suspend fun isDeferredEventHeld(event: DeferredEvent): Boolean = coroutineAbstraction.withContext {
+        heldEvents.any { it.event === event }
+    }
+
     /**
      * Removes and processes the oldest ready event if any.
      * @return false if there is no ready event

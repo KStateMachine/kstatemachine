@@ -208,7 +208,7 @@ As with `ConditionalEvent`, you can override the method (`isReady()`) in your ev
 
 An event may implement both interfaces: wait until the machine is ready, but drop the event if it is outdated by then.
 
-### Cancelling deferred event
+### Cancelling and checking deferred event
 
 If the event is not needed anymore, remove it from the machine:
 
@@ -222,6 +222,15 @@ machine.cancelDeferredEvent(click) // true, the event will not be processed
 `cancelDeferredEvent()` returns `false` if the event is not held: it is already processed or ignored, or it is still
 pending in the queue. An event sent from a listener is in the queue until the current processing ends, so it can be
 cancelled only after that.
+
+To check whether the event is still held without cancelling it, use `machine.isDeferredEventHeld(click)`. It returns
+`false` in the same cases. For example, this way you can drop a new event if an older one is still waiting:
+
+```kotlin
+if (lastClick?.let { machine.isDeferredEventHeld(it) } != true) {
+    lastClick = Click { machine -> idleState in machine.activeStates() }.also { machine.processEvent(it) }
+}
+```
 
 See [deferred event sample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/DeferredEventSample.kt)
 

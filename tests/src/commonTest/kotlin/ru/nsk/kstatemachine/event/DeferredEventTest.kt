@@ -895,6 +895,60 @@ class DeferredEventTest : FreeSpec({
                 }
             }
 
+            "isDeferredEventHeld follows event lifecycle" {
+                with(ButtonMachine().create(type)) {
+                    val other = Click { false }
+                    machine.processEvent(other) shouldBe PENDING // held during the whole test
+                    val event = click()
+                    machine.isDeferredEventHeld(event) shouldBe false // not sent
+                    machine.processEvent(event, 1) shouldBe PENDING
+                    machine.isDeferredEventHeld(event) shouldBe true
+                    machine.isDeferredEventHeld(event) shouldBe true // does not change anything
+                    machine.processEvent(DoneEvent)
+                    log shouldContainExactly listOf(1)
+                    machine.isDeferredEventHeld(event) shouldBe false // released
+
+                    val cancelled = Click { false }
+                    machine.processEvent(cancelled) shouldBe PENDING
+                    machine.cancelDeferredEvent(cancelled) shouldBe true
+                    machine.isDeferredEventHeld(cancelled) shouldBe false
+
+                    val stopped = Click { false }
+                    machine.processEvent(stopped) shouldBe PENDING
+                    machine.isDeferredEventHeldBlocking(stopped) shouldBe true
+                    machine.stop()
+                    machine.isDeferredEventHeld(stopped) shouldBe false
+                }
+            }
+
+            "isDeferredEventHeld is true while any holding of the instance remains" {
+                with(createLogging(type)) {
+                    var readyCount = 0
+                    val event = Click { readyCount > 0 && readyCount-- > 0 }
+                    machine.processEvent(event, 1) shouldBe PENDING
+                    machine.processEvent(event, 2) shouldBe PENDING
+                    readyCount = 1
+                    machine.processEvent(FirstEvent)
+                    log shouldContainExactly listOf(1)
+                    machine.isDeferredEventHeld(event) shouldBe true
+                }
+            }
+
+            "isDeferredEventHeld is false for event pending in the queue" {
+                val event = Click { it.requireState("idle").isActive }
+                var isHeld: Boolean? = null
+                with(ButtonMachine().create(type) { button ->
+                    button.busy.onExit {
+                        button.machine.processEvent(event, 1) shouldBe PENDING
+                        isHeld = button.machine.isDeferredEventHeld(event)
+                    }
+                }) {
+                    machine.processEvent(DoneEvent)
+                    isHeld shouldBe false
+                    log shouldContainExactly listOf(1)
+                }
+            }
+
             "cancel on stopped machine returns false" {
                 with(ButtonMachine().create(type)) {
                     val event = click()

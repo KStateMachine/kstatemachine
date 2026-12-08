@@ -101,6 +101,15 @@ interface StateMachine : State {
      */
     suspend fun cancelDeferredEvent(event: DeferredEvent): Boolean
 
+    /**
+     * Checks if [DeferredEvent] is held by the machine as it is not ready yet, so it will be processed later or cancelled.
+     * Unlike [cancelDeferredEvent] it does not change anything.
+     *
+     * @return true if the event is held, false otherwise (it is processed, ignored, cancelled, pending in the queue
+     * or was not sent to this machine)
+     */
+    suspend fun isDeferredEventHeld(event: DeferredEvent): Boolean
+
     override suspend fun accept(visitor: CoVisitor) = coroutineAbstraction.withContext {
         visitor.visit(this)
     }
@@ -218,6 +227,12 @@ fun StateMachine.undoBlocking(argument: Any? = null) = coroutineAbstraction.runB
  */
 fun StateMachine.cancelDeferredEventBlocking(event: DeferredEvent) =
     coroutineAbstraction.runBlocking { cancelDeferredEvent(event) }
+
+/**
+ * Blocking analog of [StateMachine.isDeferredEventHeld]
+ */
+fun StateMachine.isDeferredEventHeldBlocking(event: DeferredEvent) =
+    coroutineAbstraction.runBlocking { isDeferredEventHeld(event) }
 
 /**
  * Suspendable [stopBlocking] analog. Should be preferred especially if called from machine notifications.
