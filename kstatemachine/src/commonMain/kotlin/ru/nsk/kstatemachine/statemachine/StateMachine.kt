@@ -85,6 +85,7 @@ interface StateMachine : State {
      * @return [ProcessingResult] for current event.
      * If more events will be queued while this method is working, there results will not be taken to account.
      * Their [processEventBlocking] calls will return [ProcessingResult.PENDING] in this case.
+     * [ProcessingResult.PENDING] is also returned for [DeferredEvent] that is not ready yet.
      */
     suspend fun processEvent(event: Event, argument: Any? = null): ProcessingResult
 
@@ -266,7 +267,10 @@ fun createStdLibStateMachine(
 }
 
 enum class ProcessingResult {
-    /** Event was sent to [PendingEventHandler] */
+    /**
+     * Event was sent to [PendingEventHandler], or it is a [DeferredEvent] which is not ready yet and is held by the
+     * machine to be processed later
+     */
     PENDING,
 
     /** Event was processed */

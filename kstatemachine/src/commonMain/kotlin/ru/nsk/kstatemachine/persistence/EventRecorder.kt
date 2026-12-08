@@ -81,13 +81,15 @@ class Record @VisibleForTesting constructor(
 
 internal class EventRecorderImpl(
     private val machine: StateMachine,
-    private val arguments: EventRecordingArguments
+    private val arguments: EventRecordingArguments,
+    /** Events that are waiting to be processed, they are added to the end of the records */
+    private val heldEvents: () -> List<EventAndArgument<*>>,
 ) : EventRecorder {
     private val records = mutableListOf<Record>()
 
     /**
      * Should be called with not wrapped event in [eventAndArgument].
-     * Should not be called on [ProcessingResult.PENDING] events.
+     * Should not be called on [ProcessingResult.PENDING] events, waiting events are added by [getRecordedEvents].
      */
     fun onProcessEvent(eventAndArgument: EventAndArgument<*>, processingResult: ProcessingResult) {
         val lastEvent = records.lastOrNull()?.eventAndArgument?.event
@@ -105,7 +107,8 @@ internal class EventRecorderImpl(
     }
 
     override fun getRecordedEvents(): RecordedEvents {
-        return RecordedEvents(machine.structureHashCode, records.toList() /* defensive copy */)
+        val heldRecords = heldEvents().map { Record(it, ProcessingResult.PENDING) }
+        return RecordedEvents(machine.structureHashCode, records + heldRecords /* defensive copy */)
     }
 }
 

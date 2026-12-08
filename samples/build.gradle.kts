@@ -35,6 +35,9 @@ kotlin {
             executable(KotlinCompilation.MAIN_COMPILATION_NAME, "CrossLevelTransitionSample") {
                 mainClass.set("ru.nsk.samples.CrossLevelTransitionSampleKt")
             }
+            executable(KotlinCompilation.MAIN_COMPILATION_NAME, "DeferredEventSample") {
+                mainClass.set("ru.nsk.samples.DeferredEventSampleKt")
+            }
             executable(KotlinCompilation.MAIN_COMPILATION_NAME, "DelayedAutoTransitionSample") {
                 mainClass.set("ru.nsk.samples.DelayedAutoTransitionSampleKt")
             }

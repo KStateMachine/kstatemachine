@@ -75,8 +75,11 @@ internal class StateMachineImpl(
     private var _areListenersMuted = false
     override val areListenersMuted get() = _areListenersMuted
 
+    /** [DeferredEvent]s that are not ready yet, the oldest first */
+    private val heldEvents = mutableListOf<EventAndArgument<*>>()
+
     private val _eventRecorder = creationArguments.eventRecordingArguments?.let {
-        EventRecorderImpl(this, it)
+        EventRecorderImpl(this, it) { heldEvents }
     }
 
     override val eventRecorder: EventRecorder
@@ -185,15 +188,33 @@ internal class StateMachineImpl(
         machineNotify { onStopped() }
     }
 
-    override suspend fun processEvent(event: Event, argument: Any?): ProcessingResult {
+    override suspend fun processEvent(event: Event, argument: Any?): ProcessingResult =
+        processEvent(EventAndArgument(event, argument), skipReadyCheck = false)
+
+    override suspend fun restoreDeferredEvent(
+        eventAndArgument: EventAndArgument<*>,
+        recordedResult: ProcessingResult
+    ): ProcessingResult {
+        if (recordedResult != PENDING) return processEvent(eventAndArgument, skipReadyCheck = true)
+        return coroutineAbstraction.withContext {
+            checkNotDestroyed()
+            check(isRunning) { "$this is not started, call ${::start.name}() first" }
+            hold(eventAndArgument) // outside of event processing, so isReady() is not called
+            PENDING
+        }
+    }
+
+    private suspend fun processEvent(
+        eventAndArgument: EventAndArgument<*>,
+        skipReadyCheck: Boolean
+    ): ProcessingResult {
+        val event = eventAndArgument.event
         check(event !is StartEvent) {
             "Incorrect ${StartEvent::class.simpleName} usage. Use ${::start.name}() method instead"
         }
         return coroutineAbstraction.withContext {
             checkNotDestroyed()
             check(isRunning || event is DestroyEvent) { "$this is not started, call ${::start.name}() first" }
-
-            val eventAndArgument = EventAndArgument(event, argument)
 
             if (isProcessingEvent) {
                 pendingEventHandler.onPendingEvent(eventAndArgument)
@@ -203,9 +224,14 @@ internal class StateMachineImpl(
                 return@withContext ProcessingResult.PENDING
             }
 
-            eventProcessingScope {
-                process(eventAndArgument)
+            var releasedResult: ProcessingResult? = null
+            val result = eventProcessingScope(
+                // event may be held and released by the same call, the same event instance may be held several times
+                onReleased = { released, result -> if (released === eventAndArgument) releasedResult = result }
+            ) {
+                if (skipReadyCheck) process(eventAndArgument) else processOrHold(eventAndArgument)
             }
+            releasedResult ?: result
         }
     }
 
@@ -216,6 +242,37 @@ internal class StateMachineImpl(
         } else {
             this
         }
+    }
+
+    /** [DeferredEvent] is held, [eventProcessingScope] processes it when it is ready */
+    private suspend fun processOrHold(eventAndArgument: EventAndArgument<*>): ProcessingResult {
+        if (eventAndArgument.event is DeferredEvent && !isFinished) {
+            hold(eventAndArgument)
+            return PENDING
+        }
+        return process(eventAndArgument)
+    }
+
+    private suspend fun hold(eventAndArgument: EventAndArgument<*>) {
+        log { "$this holds ${eventAndArgument.event::class.simpleName} until it is ready" }
+        heldEvents += eventAndArgument
+        _hasProcessedEvents = true
+    }
+
+    private suspend fun isReady(event: DeferredEvent) = runCheckingExceptions { event.isReady(this) }
+
+    /**
+     * Removes and processes the oldest ready event if any.
+     * @return false if there is no ready event
+     */
+    private suspend fun processReadyHeldEvent(onReleased: (EventAndArgument<*>, ProcessingResult) -> Unit): Boolean {
+        // the list is not changed while checking, as requests to stop this machine are pending until the end of the check,
+        // and stopping of outer machine does not stop this one
+        val index = heldEvents.indexOfFirst { isReady(it.event as DeferredEvent) }
+        if (index == -1) return false
+        val released = heldEvents.removeAt(index)
+        onReleased(released, process(released))
+        return true
     }
 
     private suspend fun process(eventAndArgument: EventAndArgument<*>): ProcessingResult {
@@ -242,6 +299,9 @@ internal class StateMachineImpl(
             }
             else -> doProcessEvent(wrappedEventAndArgument)
         }
+        // finished machine does not process events. Cleared here, as delayed listener exception is thrown after this
+        // block and skips the rest of processing
+        if (isFinished) heldEvents.clear()
         val processingResult = if (eventProcessed) PROCESSED else IGNORED
         _eventRecorder?.onProcessEvent(eventAndArgument, processingResult)
         return Step1Result(wrappedEventAndArgument, processingResult)
@@ -271,10 +331,15 @@ internal class StateMachineImpl(
 
     /**
      * Runs block of code that processes event, and processes all pending events from queue after it if
-     * [QueuePendingEventHandler] is used.
+     * [QueuePendingEventHandler] is used. When the queue is empty, held [DeferredEvent]s that are ready are processed
+     * one by one, oldest first, draining the queue after each of them. Queued events are checked only when the queue is
+     * empty, so they do not see transient states.
      * This method is transparent for exceptions.
      */
-    private suspend fun <R> eventProcessingScope(block: suspend () -> R): R {
+    private suspend fun <R> eventProcessingScope(
+        onReleased: (EventAndArgument<*>, ProcessingResult) -> Unit = { _, _ -> },
+        block: suspend () -> R
+    ): R {
         val queue = pendingEventHandler as? QueuePendingEventHandler
         queue?.checkEmpty()
 
@@ -283,17 +348,19 @@ internal class StateMachineImpl(
         try {
             result = block()
 
-            queue?.let {
-                var eventAndArgument = it.nextEventAndArgument()
-                while (eventAndArgument != null) {
-                    if (isDestroyed || !isRunning) { // if it happens while event processing
-                        it.clear()
-                        return result
-                    }
-                    process(eventAndArgument)
-
-                    eventAndArgument = it.nextEventAndArgument()
+            while (true) {
+                if (isDestroyed || !isRunning) { // if it happens while event processing
+                    queue?.clear()
+                    break
                 }
+                val queued = queue?.nextEventAndArgument()
+                if (queued != null) {
+                    processOrHold(queued)
+                    continue
+                }
+                if (processReadyHeldEvent(onReleased)) continue
+                val queuedWhileChecking = queue?.nextEventAndArgument() ?: break // isReady() might queue events
+                processOrHold(queuedWhileChecking)
             }
         } catch (e: Exception) {
             queue?.clear()
@@ -380,7 +447,13 @@ internal class StateMachineImpl(
         if (!isRunning) start() else super.doEnter(transitionParams)
     }
 
+    override suspend fun recursiveStop() {
+        heldEvents.clear()
+        super.recursiveStop()
+    }
+
     override suspend fun cleanup() {
+        heldEvents.clear()
         _machineListeners.clear()
         super.cleanup()
     }
