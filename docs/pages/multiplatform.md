@@ -32,4 +32,4 @@ _If you need missing platform support, please create a GitHub issue._
   is used internally.
 * **v0.34.0** Adds native platform support: `linuxX64`, `mingwX64`, `macosX64`, and `macosArm64`
 * **v0.35.0** Adds native platform support: `linuxArm64`
-* Releases after **v0.39.1** drop the `macosX64` target, as Kotlin 2.5.0 no longer supports compiling for it
+* **v0.40.0** Drops `macosX64` target, as Kotlin 2.5.0 no longer supports compiling for it
