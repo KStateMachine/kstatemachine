@@ -7,6 +7,7 @@
 
 package ru.nsk.kstatemachine.persistence
 
+import ru.nsk.kstatemachine.event.DeferredEvent
 import ru.nsk.kstatemachine.event.SerializableGeneratedEvent
 import ru.nsk.kstatemachine.statemachine.InternalStateMachine
 import ru.nsk.kstatemachine.statemachine.ListenersMutationSection
@@ -127,7 +128,12 @@ suspend fun StateMachine.restoreByRecordedEvents(
                 results += RestoredEventResult(record, Result.success(ProcessingResult.PROCESSED), warnings)
             } else {
                 val processingResult = try {
-                    Result.success(processEvent(event, argument))
+                    Result.success(
+                        if (event is DeferredEvent)
+                            restoreDeferredEvent(record.eventAndArgument, record.processingResult)
+                        else
+                            processEvent(event, argument)
+                    )
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {

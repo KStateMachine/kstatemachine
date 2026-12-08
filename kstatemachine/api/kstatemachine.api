@@ -56,6 +56,10 @@ public final class ru/nsk/kstatemachine/event/AutoEventImpl : ru/nsk/kstatemachi
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class ru/nsk/kstatemachine/event/ConditionalEvent : ru/nsk/kstatemachine/event/Event {
+	public abstract fun isSatisfied (Lru/nsk/kstatemachine/statemachine/StateMachine;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public abstract interface class ru/nsk/kstatemachine/event/DataEvent : ru/nsk/kstatemachine/event/Event {
 	public abstract fun getData ()Ljava/lang/Object;
 }
@@ -64,6 +68,10 @@ public abstract interface class ru/nsk/kstatemachine/event/DataExtractor {
 	public abstract fun extract (Lru/nsk/kstatemachine/transition/TransitionParams;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun extractFinishedEvent (Lru/nsk/kstatemachine/transition/TransitionParams;Lru/nsk/kstatemachine/event/FinishedEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getDataClass ()Lkotlin/reflect/KClass;
+}
+
+public abstract interface class ru/nsk/kstatemachine/event/DeferredEvent : ru/nsk/kstatemachine/event/Event {
+	public abstract fun isReady (Lru/nsk/kstatemachine/statemachine/StateMachine;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class ru/nsk/kstatemachine/event/Event {
@@ -815,6 +823,7 @@ public abstract interface class ru/nsk/kstatemachine/statemachine/StateMachine :
 	public fun accept (Lru/nsk/kstatemachine/visitors/CoVisitor;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun accept (Lru/nsk/kstatemachine/visitors/Visitor;)V
 	public abstract fun addListener (Lru/nsk/kstatemachine/statemachine/StateMachine$Listener;)Lru/nsk/kstatemachine/statemachine/StateMachine$Listener;
+	public abstract fun cancelDeferredEvent (Lru/nsk/kstatemachine/event/DeferredEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getCoroutineAbstraction ()Lru/nsk/kstatemachine/coroutines/CoroutineAbstraction;
 	public abstract fun getCreationArguments ()Lru/nsk/kstatemachine/statemachine/CreationArguments;
 	public abstract fun getEventRecorder ()Lru/nsk/kstatemachine/persistence/EventRecorder;
@@ -824,6 +833,7 @@ public abstract interface class ru/nsk/kstatemachine/statemachine/StateMachine :
 	public abstract fun getLogger ()Lru/nsk/kstatemachine/statemachine/StateMachine$Logger;
 	public abstract fun getMachineListeners ()Ljava/util/Collection;
 	public abstract fun getPendingEventHandler ()Lru/nsk/kstatemachine/statemachine/StateMachine$PendingEventHandler;
+	public abstract fun isDeferredEventHeld (Lru/nsk/kstatemachine/event/DeferredEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun isDestroyed ()Z
 	public abstract fun isRunning ()Z
 	public abstract fun processEvent (Lru/nsk/kstatemachine/event/Event;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -884,12 +894,14 @@ public abstract interface annotation class ru/nsk/kstatemachine/statemachine/Sta
 }
 
 public final class ru/nsk/kstatemachine/statemachine/StateMachineKt {
+	public static final fun cancelDeferredEventBlocking (Lru/nsk/kstatemachine/statemachine/StateMachine;Lru/nsk/kstatemachine/event/DeferredEvent;)Z
 	public static final fun createStdLibStateMachine (Ljava/lang/String;Lru/nsk/kstatemachine/state/ChildMode;ZLru/nsk/kstatemachine/statemachine/CreationArguments;Lkotlin/jvm/functions/Function2;)Lru/nsk/kstatemachine/statemachine/StateMachine;
 	public static synthetic fun createStdLibStateMachine$default (Ljava/lang/String;Lru/nsk/kstatemachine/state/ChildMode;ZLru/nsk/kstatemachine/statemachine/CreationArguments;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lru/nsk/kstatemachine/statemachine/StateMachine;
 	public static final fun destroy (Lru/nsk/kstatemachine/statemachine/StateMachine;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun destroy$default (Lru/nsk/kstatemachine/statemachine/StateMachine;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static final fun destroyBlocking (Lru/nsk/kstatemachine/statemachine/StateMachine;Z)V
 	public static synthetic fun destroyBlocking$default (Lru/nsk/kstatemachine/statemachine/StateMachine;ZILjava/lang/Object;)V
+	public static final fun isDeferredEventHeldBlocking (Lru/nsk/kstatemachine/statemachine/StateMachine;Lru/nsk/kstatemachine/event/DeferredEvent;)Z
 	public static final fun processEventBlocking (Lru/nsk/kstatemachine/statemachine/StateMachine;Lru/nsk/kstatemachine/event/Event;Ljava/lang/Object;)Lru/nsk/kstatemachine/statemachine/ProcessingResult;
 	public static synthetic fun processEventBlocking$default (Lru/nsk/kstatemachine/statemachine/StateMachine;Lru/nsk/kstatemachine/event/Event;Ljava/lang/Object;ILjava/lang/Object;)Lru/nsk/kstatemachine/statemachine/ProcessingResult;
 	public static final fun restart (Lru/nsk/kstatemachine/statemachine/StateMachine;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -24,10 +24,12 @@ import kotlinx.serialization.modules.plus
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 import ru.nsk.kstatemachine.event.DataEvent
+import ru.nsk.kstatemachine.event.DeferredEvent
 import ru.nsk.kstatemachine.event.Event
 import ru.nsk.kstatemachine.persistence.RecordedEvents
 import ru.nsk.kstatemachine.persistence.restoreByRecordedEvents
 import ru.nsk.kstatemachine.state.*
+import ru.nsk.kstatemachine.statemachine.ProcessingResult
 import ru.nsk.kstatemachine.statemachine.StateMachine
 import ru.nsk.kstatemachine.statemachine.buildCreationArguments
 import ru.nsk.kstatemachine.statemachine.buildEventRecordingArguments
@@ -44,6 +46,11 @@ private class IntData(val value: Int)
 
 @Serializable
 private class IntDataEvent(override val data: IntData) : DataEvent<IntData>
+
+@Serializable
+private class WaitingEvent(val value: Int, val readyStateName: String) : DeferredEvent {
+    override suspend fun isReady(machine: StateMachine) = machine.requireState(readyStateName).isActive
+}
 
 /**
  * Primitives cannot be serialized in polymorphic context with default serializers.
@@ -76,6 +83,43 @@ private object StringPolymorphicSerializer : KSerializer<String> {
 }
 
 class RecordedEventsSerializerTest : FreeSpec({
+    "Serialize and restore state machine holding DeferredEvent" {
+        suspend fun CoroutineScope.createMachine() = createStateMachine(
+            this,
+            "Deferred event",
+            creationArguments = buildCreationArguments {
+                eventRecordingArguments = buildEventRecordingArguments { }
+            }
+        ) {
+            val done = state("done")
+            val idle = state("idle") { transition<WaitingEvent>(targetState = done) }
+            initialState("busy") { transition<Event1>(targetState = idle) }
+        }
+
+        val jsonFormat = Json {
+            serializersModule = KStateMachineSerializersModule + SerializersModule {
+                polymorphic(Event::class) {
+                    subclass(Event1::class)
+                    subclass(WaitingEvent::class)
+                }
+            }
+        }
+
+        val originalMachine = createMachine()
+        originalMachine.processEvent(WaitingEvent(42, "idle")) shouldBe ProcessingResult.PENDING
+        val json = jsonFormat.encodeToString(originalMachine.eventRecorder.getRecordedEvents())
+
+        val machine = createMachine()
+        machine.restoreByRecordedEvents(jsonFormat.decodeFromString<RecordedEvents>(json))
+        machine.requireState("busy").isActive shouldBe true
+        val lastRecord = machine.eventRecorder.getRecordedEvents().records.last()
+        lastRecord.processingResult shouldBe ProcessingResult.PENDING
+        lastRecord.eventAndArgument.event.shouldBeInstanceOf<WaitingEvent>().value shouldBe 42
+
+        machine.processEvent(Event1(1))
+        machine.requireState("done").isActive shouldBe true
+    }
+
     "Serialize and restore state machine with RecordedEvents" {
         suspend fun CoroutineScope.createMachine(): StateMachine {
             lateinit var state2: State

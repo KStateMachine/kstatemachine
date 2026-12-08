@@ -55,6 +55,12 @@ in the repository.
 | [AutoTransitionSample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/AutoTransitionSample.kt)                       | UML eventless ("always") transitions that fire on entry |
 | [AutoDataTransitionSample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/AutoDataTransitionSample.kt)               | Type-safe eventless transition into a `DataState`       |
 
+### Events
+
+| Sample | What it shows |
+|--------|---------------|
+| [DeferredEventSample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/DeferredEventSample.kt) | Hold an event until the machine is ready to process it |
+
 ### States
 
 | Sample                                                                                                                                                                    | What it shows                                    |

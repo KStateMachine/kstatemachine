@@ -11,6 +11,7 @@ import ru.nsk.kstatemachine.state.DataState
 import ru.nsk.kstatemachine.state.FinalDataState
 import ru.nsk.kstatemachine.state.IState
 import ru.nsk.kstatemachine.state.joinDataTransition
+import ru.nsk.kstatemachine.statemachine.QueuePendingEventHandler
 import ru.nsk.kstatemachine.statemachine.StateMachine
 import ru.nsk.kstatemachine.statemachine.undo
 
@@ -25,6 +26,61 @@ interface Event
  */
 interface DataEvent<out D : Any> : Event {
     val data: D
+}
+
+/**
+ * Event holding a condition, which allows the sender to verify that the event is still valid at the moment
+ * when it is processed (not when it is passed to [StateMachine.processEvent]).
+ *
+ * To keep a typed event with a lambda condition use delegation:
+ * ```
+ * class Click(condition: ConditionalEvent) : ConditionalEvent by condition
+ * machine.processEvent(Click { machine -> state1 in machine.activeStates() })
+ * ```
+ * Note that bare `ConditionalEvent { ... }` instance does not have its own event type, so it only matches transitions
+ * declared for [ConditionalEvent] or its supertypes.
+ */
+fun interface ConditionalEvent : Event {
+    /**
+     * Called once per event processing, only if a transition matching the event is found (its guard is passed).
+     * If it returns false, the event is ignored as a whole, other transitions are not looked up.
+     * This function should not have side effects. As transition guards, it is evaluated again when the event is
+     * replayed by event recording feature, and exception thrown from it destroys the [StateMachine].
+     *
+     * @param machine the [StateMachine] that is processing the event. Use it only to inspect the machine.
+     */
+    suspend fun isSatisfied(machine: StateMachine): Boolean
+}
+
+/**
+ * Event that waits until its condition is met. While it is not ready, the [StateMachine] holds the event and checks it
+ * again after each processed event, and when another [DeferredEvent] arrives. When the event becomes ready, it is
+ * processed as an ordinary event, so it is ignored if there is no matching transition at that moment.
+ *
+ * To keep a typed event with a lambda condition use delegation:
+ * ```
+ * class Click(condition: DeferredEvent) : DeferredEvent by condition
+ * machine.processEvent(Click { machine -> idleState in machine.activeStates() })
+ * ```
+ * Changes that happen outside event processing (external values, nested machines) are noticed only after the next
+ * event processed by this machine. Not ready events are held until the machine is stopped, destroyed or finished.
+ *
+ * It is recommended to use [QueuePendingEventHandler] (default). With other handlers, an event sent from a listener is
+ * passed to the handler instead of being held, and held events may be released before follow-up events
+ * (automatic transitions for example) are processed.
+ *
+ * May be combined with [ConditionalEvent] to drop the event if it is not valid anymore when it becomes ready.
+ */
+fun interface DeferredEvent : Event {
+    /**
+     * Called before transition lookup, possibly many times. This function should not have side effects,
+     * sending events from it may lead to an infinite loop: each sent event is queued, and processing it causes
+     * the next check, which sends an event again.
+     * Exception thrown from it destroys the [StateMachine].
+     *
+     * @param machine the [StateMachine] that is processing the event. Use it only to inspect the machine.
+     */
+    suspend fun isReady(machine: StateMachine): Boolean
 }
 
 /**

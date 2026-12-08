@@ -224,6 +224,7 @@ machine2.restoreBySavedStateConfig(restoredSnapshot)
 | Limitation                        | Details                                                                                                                                  |
 |-----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
 | **History states not restored**   | `HistoryState` recorded history is not part of the snapshot; after restore it defaults to `defaultState` or the parent's initial state   |
+| **Deferred events not restored**  | `DeferredEvent`s that are waiting to become ready are not part of the snapshot                                                           |
 | **All states must have names**    | Identification relies on state names; `captureSavedStateConfig` throws if any state has a null or blank name                             |
 
 See [Saved state config sample](https://github.com/KStateMachine/kstatemachine/tree/master/samples/src/commonMain/kotlin/ru/nsk/samples/SavedStateConfigSample.kt)

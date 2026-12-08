@@ -186,8 +186,9 @@ internal fun requireMinimumJoinStates(joinStates: Collection<IState>) {
  * Installs the `onEntry` listener that fires the [JoinCompleteEventImpl] for the non-data variants.
  */
 private suspend fun TransitionStateApi.installJoinCompleteEventTrigger(transitionId: Any, joinStates: Set<IState>) {
-    onActiveAllOf(joinStates) {
-        asState().machine.processEvent(JoinCompleteEventImpl(transitionId))
+    onActiveAllOf(joinStates) { allActive ->
+        // the listener is also notified when the condition breaks
+        if (allActive) asState().machine.processEvent(JoinCompleteEventImpl(transitionId))
     }
 }
 
@@ -199,7 +200,8 @@ private suspend fun <D : Any> TransitionStateApi.installJoinCompleteDataEventTri
     joinStates: Set<IState>,
     dataProducer: suspend () -> D
 ) {
-    onActiveAllOf(joinStates) {
-        asState().machine.processEvent(JoinCompleteDataEventImpl(transitionId, dataProducer()))
+    onActiveAllOf(joinStates) { allActive ->
+        // the listener is also notified when the condition breaks
+        if (allActive) asState().machine.processEvent(JoinCompleteDataEventImpl(transitionId, dataProducer()))
     }
 }
