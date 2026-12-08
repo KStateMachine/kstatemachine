@@ -261,19 +261,37 @@ internal class StateMachineImpl(
 
     private suspend fun isReady(event: DeferredEvent) = runCheckingExceptions { event.isReady(this) }
 
+    override suspend fun cancelDeferredEvent(event: DeferredEvent): Boolean = coroutineAbstraction.withContext {
+        val isRemoved = heldEvents.removeAll { it.event === event }
+        if (isRemoved) log { "$this cancelled held ${event::class.simpleName}" }
+        isRemoved
+    }
+
     /**
      * Removes and processes the oldest ready event if any.
      * @return false if there is no ready event
      */
     private suspend fun processReadyHeldEvent(onReleased: (EventAndArgument<*>, ProcessingResult) -> Unit): Boolean {
-        // the list is not changed while checking, as requests to stop this machine are pending until the end of the check,
-        // and stopping of outer machine does not stop this one
-        val index = heldEvents.indexOfFirst { isReady(it.event as DeferredEvent) }
-        if (index == -1) return false
-        val released = heldEvents.removeAt(index)
-        onReleased(released, process(released))
-        return true
+        // iterates over a copy, as isReady() might cancel held events
+        for ((snapshotIndex, held) in heldEvents.toList().withIndex()) {
+            if (indexOfHeld(held, snapshotIndex) == -1) continue // cancelled while checking
+            if (!isReady(held.event as DeferredEvent)) continue
+            val index = indexOfHeld(held, snapshotIndex)
+            if (index == -1) continue // cancelled by its own isReady()
+            heldEvents.removeAt(index)
+            onReleased(held, process(held))
+            return true
+        }
+        return false
     }
+
+    /**
+     * Held events are only appended, unless cancelled or cleared. So [held] stays at its [snapshotIndex] and the list
+     * is searched only after a removal.
+     * @return -1 if [held] was removed
+     */
+    private fun indexOfHeld(held: EventAndArgument<*>, snapshotIndex: Int) =
+        if (heldEvents.getOrNull(snapshotIndex) === held) snapshotIndex else heldEvents.indexOfFirst { it === held }
 
     private suspend fun process(eventAndArgument: EventAndArgument<*>): ProcessingResult {
         val step1Result = runCheckingExceptions {

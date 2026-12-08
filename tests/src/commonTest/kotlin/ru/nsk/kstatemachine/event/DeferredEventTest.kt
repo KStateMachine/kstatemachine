@@ -753,6 +753,157 @@ class DeferredEventTest : FreeSpec({
                 }
             }
 
+            "cancel held event" {
+                with(ButtonMachine().create(type, recordingArguments())) {
+                    val events = List(3) { click() }
+                    events.forEachIndexed { i, event -> machine.processEvent(event, i) shouldBe PENDING }
+                    machine.cancelDeferredEvent(events[1]) shouldBe true
+                    machine.eventRecorder.getRecordedEvents().records.drop(1) shouldContainExactly listOf(
+                        Record(EventAndArgument(events[0], 0), PENDING),
+                        Record(EventAndArgument(events[2], 2), PENDING),
+                    )
+                    machine.processEvent(DoneEvent)
+                    machine.processEvent(DoneEvent)
+                    machine.processEvent(DoneEvent)
+                    log shouldContainExactly listOf(0, 2)
+                }
+            }
+
+            "cancel returns false for event which is not held" {
+                with(ButtonMachine().create(type)) {
+                    machine.cancelDeferredEvent(click()) shouldBe false // never sent
+                    machine.processEvent(DoneEvent)
+                    val processed = click()
+                    machine.processEvent(processed, 1) shouldBe PROCESSED
+                    machine.cancelDeferredEvent(processed) shouldBe false
+                    val held = click()
+                    machine.processEvent(held) shouldBe PENDING
+                    machine.cancelDeferredEvent(held) shouldBe true
+                    machine.cancelDeferredEvent(held) shouldBe false // already cancelled
+                    log shouldContainExactly listOf(1)
+                }
+            }
+
+            "cancel removes all holdings of the same instance" {
+                with(ButtonMachine().create(type)) {
+                    val event = click()
+                    machine.processEvent(event, 1) shouldBe PENDING
+                    machine.processEvent(event, 2) shouldBe PENDING
+                    machine.cancelDeferredEvent(event) shouldBe true
+                    machine.processEvent(DoneEvent)
+                    log.shouldBeEmpty()
+                }
+            }
+
+            "blocking cancel" {
+                with(ButtonMachine().create(type)) {
+                    val event = click()
+                    machine.processEvent(event) shouldBe PENDING
+                    machine.cancelDeferredEventBlocking(event) shouldBe true
+                    machine.processEvent(DoneEvent)
+                    log.shouldBeEmpty()
+                }
+            }
+
+            "event pending in the queue cannot be cancelled until processing ends" {
+                val event = Click { it.requireState("idle").isActive }
+                var cancelled: Boolean? = null
+                with(ButtonMachine().create(type) { button ->
+                    button.busy.onExit {
+                        button.machine.processEvent(event, 1) shouldBe PENDING
+                        cancelled = button.machine.cancelDeferredEvent(event)
+                    }
+                }) {
+                    machine.processEvent(DoneEvent)
+                    cancelled shouldBe false
+                    log shouldContainExactly listOf(1)
+                }
+            }
+
+            "cancel from listener of another event" {
+                with(ButtonMachine().create(type)) {
+                    val event = click()
+                    machine.processEvent(event, 1) shouldBe PENDING
+                    idle.onEntry { machine.cancelDeferredEvent(event) shouldBe true }
+                    machine.processEvent(DoneEvent)
+                    log.shouldBeEmpty()
+                    idle.isActive shouldBe true
+                }
+            }
+
+            "cancel from isReady of another held event" {
+                var cancelledCalls = 0
+                var isCancelling = false
+                with(ButtonMachine().create(type)) {
+                    lateinit var cancelled: Click
+                    val first = Click {
+                        if (isCancelling) machine.cancelDeferredEvent(cancelled) shouldBe true
+                        false
+                    }
+                    cancelled = Click { ++cancelledCalls; isCancelling } // ready, but cancelled before its check
+                    machine.processEvent(DoneEvent)
+                    machine.processEvent(first, 1) shouldBe PENDING
+                    machine.processEvent(cancelled, 2) shouldBe PENDING
+                    cancelledCalls shouldBe 1 // on arrival
+                    isCancelling = true
+                    machine.processEvent(FirstEvent)
+                    cancelledCalls shouldBe 1 // removed before its next check
+                    log.shouldBeEmpty()
+                    idle.isActive shouldBe true
+                }
+            }
+
+            "cancel of older event from isReady releases the right one" {
+                with(createLogging(type)) {
+                    var isCancelling = false
+                    var isLastReady = false
+                    val older = Click { false }
+                    val cancelling = Click {
+                        if (isCancelling) {
+                            isCancelling = false
+                            it.cancelDeferredEvent(older) shouldBe true // shifts the next ones
+                            true
+                        } else false
+                    }
+                    machine.processEvent(older, 1) shouldBe PENDING
+                    machine.processEvent(cancelling, 2) shouldBe PENDING
+                    machine.processEvent(Click { isLastReady }, 3) shouldBe PENDING
+                    isCancelling = true
+                    machine.processEvent(FirstEvent)
+                    log shouldContainExactly listOf(2)
+                    isLastReady = true
+                    machine.processEvent(FirstEvent)
+                    log shouldContainExactly listOf(2, 3)
+                }
+            }
+
+            "event cancelling itself in isReady is not processed" {
+                with(ButtonMachine().create(type)) {
+                    lateinit var event: Click
+                    var isCancelling = false
+                    event = Click {
+                        if (isCancelling) machine.cancelDeferredEvent(event) shouldBe true
+                        isCancelling
+                    }
+                    machine.processEvent(DoneEvent)
+                    machine.processEvent(event, 1) shouldBe PENDING
+                    isCancelling = true
+                    machine.processEvent(FirstEvent)
+                    log.shouldBeEmpty()
+                    idle.isActive shouldBe true
+                    machine.cancelDeferredEvent(event) shouldBe false
+                }
+            }
+
+            "cancel on stopped machine returns false" {
+                with(ButtonMachine().create(type)) {
+                    val event = click()
+                    machine.processEvent(event) shouldBe PENDING
+                    machine.stop()
+                    machine.cancelDeferredEvent(event) shouldBe false
+                }
+            }
+
             "restoration is not allowed on machine holding event" {
                 with(ButtonMachine().create(type, recordingArguments())) {
                     val recorded = machine.eventRecorder.getRecordedEvents()

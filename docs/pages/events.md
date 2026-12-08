@@ -199,6 +199,7 @@ As with `ConditionalEvent`, you can override the method (`isReady()`) in your ev
   `processEvent()` call, its own result is returned, otherwise `PENDING`.
 * Held events are dropped when the machine is stopped, destroyed or finished.
   Stopping or destroying an outer machine does not stop a nested one, so the nested machine keeps its held events.
+* A held event can be cancelled with `machine.cancelDeferredEvent(event)`, see below.
 
 |                                  | Checked                 | If `false`                                        |
 |----------------------------------|-------------------------|---------------------------------------------------|
@@ -206,6 +207,21 @@ As with `ConditionalEvent`, you can override the method (`isReady()`) in your ev
 | `ConditionalEvent.isSatisfied()` | after transition lookup  | the event is ignored                               |
 
 An event may implement both interfaces: wait until the machine is ready, but drop the event if it is outdated by then.
+
+### Cancelling deferred event
+
+If the event is not needed anymore, remove it from the machine:
+
+```kotlin
+val click = Click { machine -> idleState in machine.activeStates() }
+machine.processEvent(click) // PENDING
+
+machine.cancelDeferredEvent(click) // true, the event will not be processed
+```
+
+`cancelDeferredEvent()` returns `false` if the event is not held: it is already processed or ignored, or it is still
+pending in the queue. An event sent from a listener is in the queue until the current processing ends, so it can be
+cancelled only after that.
 
 See [deferred event sample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/DeferredEventSample.kt)
 

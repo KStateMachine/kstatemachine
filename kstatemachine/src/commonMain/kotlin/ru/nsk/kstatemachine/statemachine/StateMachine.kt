@@ -89,6 +89,18 @@ interface StateMachine : State {
      */
     suspend fun processEvent(event: Event, argument: Any? = null): ProcessingResult
 
+    /**
+     * Cancels [DeferredEvent] which is held by the machine as it is not ready yet, so it will not be processed.
+     * If the same event instance is held several times, all of them are cancelled.
+     *
+     * Event that is sent while the machine processes another event (from a listener for example) is pending in the queue
+     * until that processing ends, so it cannot be cancelled until then.
+     *
+     * @return true if the event was held and is cancelled, false otherwise (it is processed, ignored, pending in the queue
+     * or was not sent to this machine)
+     */
+    suspend fun cancelDeferredEvent(event: DeferredEvent): Boolean
+
     override suspend fun accept(visitor: CoVisitor) = coroutineAbstraction.withContext {
         visitor.visit(this)
     }
@@ -200,6 +212,12 @@ suspend fun StateMachine.undo(argument: Any? = null): ProcessingResult = corouti
  * Blocking analog of [undo]
  */
 fun StateMachine.undoBlocking(argument: Any? = null) = coroutineAbstraction.runBlocking { undo(argument) }
+
+/**
+ * Blocking analog of [StateMachine.cancelDeferredEvent]
+ */
+fun StateMachine.cancelDeferredEventBlocking(event: DeferredEvent) =
+    coroutineAbstraction.runBlocking { cancelDeferredEvent(event) }
 
 /**
  * Suspendable [stopBlocking] analog. Should be preferred especially if called from machine notifications.

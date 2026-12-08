@@ -823,6 +823,7 @@ public abstract interface class ru/nsk/kstatemachine/statemachine/StateMachine :
 	public fun accept (Lru/nsk/kstatemachine/visitors/CoVisitor;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun accept (Lru/nsk/kstatemachine/visitors/Visitor;)V
 	public abstract fun addListener (Lru/nsk/kstatemachine/statemachine/StateMachine$Listener;)Lru/nsk/kstatemachine/statemachine/StateMachine$Listener;
+	public abstract fun cancelDeferredEvent (Lru/nsk/kstatemachine/event/DeferredEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getCoroutineAbstraction ()Lru/nsk/kstatemachine/coroutines/CoroutineAbstraction;
 	public abstract fun getCreationArguments ()Lru/nsk/kstatemachine/statemachine/CreationArguments;
 	public abstract fun getEventRecorder ()Lru/nsk/kstatemachine/persistence/EventRecorder;
@@ -892,6 +893,7 @@ public abstract interface annotation class ru/nsk/kstatemachine/statemachine/Sta
 }
 
 public final class ru/nsk/kstatemachine/statemachine/StateMachineKt {
+	public static final fun cancelDeferredEventBlocking (Lru/nsk/kstatemachine/statemachine/StateMachine;Lru/nsk/kstatemachine/event/DeferredEvent;)Z
 	public static final fun createStdLibStateMachine (Ljava/lang/String;Lru/nsk/kstatemachine/state/ChildMode;ZLru/nsk/kstatemachine/statemachine/CreationArguments;Lkotlin/jvm/functions/Function2;)Lru/nsk/kstatemachine/statemachine/StateMachine;
 	public static synthetic fun createStdLibStateMachine$default (Ljava/lang/String;Lru/nsk/kstatemachine/state/ChildMode;ZLru/nsk/kstatemachine/statemachine/CreationArguments;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lru/nsk/kstatemachine/statemachine/StateMachine;
 	public static final fun destroy (Lru/nsk/kstatemachine/statemachine/StateMachine;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
