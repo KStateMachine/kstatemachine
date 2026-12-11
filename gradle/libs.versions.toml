@@ -2,7 +2,7 @@
 library = "0.40.0"
 
 kotlin = "2.5.0"
-dokka = "2.3.0"
+dokka = "2.3.1"
 binary-compatibility-validator = "0.18.2"
 kover = "0.9.11"
 maven-publish = "0.37.0"
