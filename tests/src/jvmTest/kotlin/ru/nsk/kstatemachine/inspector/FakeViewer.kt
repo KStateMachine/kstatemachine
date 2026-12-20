@@ -40,6 +40,10 @@ class FakeViewer(
     @Volatile
     var sendGate: CompletableDeferred<Unit>? = null
 
+    /** Number of connections the viewer closes right after receiving the hello, without answering */
+    @Volatile
+    var closingOnHello = 0
+
     /** When set, connecting suspends until it completes, to simulate a viewer that starts later */
     @Volatile
     var connectGate: CompletableDeferred<Unit>? = null
@@ -70,6 +74,11 @@ class FakeViewer(
                 handshakeDone = true
                 val hello = decoded.single() as HelloRecord
                 _hellos += hello
+                if (closingOnHello > 0) {
+                    closingOnHello--
+                    incoming.close()
+                    return
+                }
                 answer(hello)?.let { incoming.send(LiveProtocol.encodeFrame(listOf(it))) }
                 return
             }
@@ -99,7 +108,7 @@ private class SyncList<T> {
     fun copy(): List<T> = synchronized(list) { list.toList() }
 }
 
-suspend fun awaitUntil(timeout: Duration = 5.seconds, condition: () -> Boolean) {
+suspend fun awaitUntil(timeout: Duration = 5.seconds, condition: suspend () -> Boolean) {
     withTimeout(timeout) {
         while (!condition()) delay(10)
     }

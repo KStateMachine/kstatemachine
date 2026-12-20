@@ -82,8 +82,17 @@ internal class InspectorTransport(
 
     private suspend fun session(connection: InspectorConnection, onAccepted: () -> Unit): Outcome {
         connection.send(LiveProtocol.encodeFrame(listOf(hello)))
-        val answer = withTimeoutOrNull(config.handshakeTimeout) { connection.receive() }
-        if (!checkHandshake(answer)) return Outcome.Refused
+        val answer = withTimeoutOrNull(config.handshakeTimeout) { HandshakeAnswer(connection.receive()) }
+            ?: return refuse(
+                "viewer at $endpoint did not answer the handshake in ${config.handshakeTimeout}. It is probably an " +
+                        "old version of the KStateMachine plugin without live tracing; update the plugin."
+            )
+        val text = answer.text ?: run {
+            // for example the IDE is shutting down, not a version problem
+            logOnce("viewer at $endpoint closed the connection during the handshake, will retry")
+            return Outcome.Retry
+        }
+        if (!checkHandshake(text)) return Outcome.Refused
 
         onAccepted()
         lastSent.clear()
@@ -136,23 +145,23 @@ internal class InspectorTransport(
             }
             if (item.toSeq > last) {
                 add(GapRecord(item.machineId, last + 1, item.toSeq, item.reason))
-                add(SnapshotRecord(item.machineId, item.toSeq, item.ts, item.active))
+                add(SnapshotRecord(item.machineId, item.toSeq, item.ts, item.active, item.stopped))
                 last = item.toSeq
             }
             lastSent[item.machineId] = last
         }
     }
 
+    private class HandshakeAnswer(val text: String?)
+
+    private fun refuse(message: String): Outcome.Refused {
+        log("$message $STOP_HINT")
+        return Outcome.Refused
+    }
+
     /** @return true if the viewer accepted the stream and can read it */
-    private fun checkHandshake(answer: String?): Boolean {
-        val stopHint = "Live tracing to $endpoint is off until the app restarts."
-        if (answer == null) {
-            log(
-                "viewer at $endpoint did not answer the handshake in ${config.handshakeTimeout}. It is probably an old " +
-                        "version of the KStateMachine plugin without live tracing; update the plugin. $stopHint"
-            )
-            return false
-        }
+    private fun checkHandshake(answer: String): Boolean {
+        val stopHint = STOP_HINT
         return when (val record = (LiveProtocol.decodeFrame(answer).singleOrNull() as? DecodedLine.Record)?.record) {
             is WelcomeRecord -> when (val compatibility = checkCompatibility(TRACE_FORMAT_VERSION, record.v)) {
                 Compatibility.Compatible -> true
@@ -199,6 +208,7 @@ internal class InspectorTransport(
 
     private companion object {
         const val MAX_BATCH = 500
+        const val STOP_HINT = "Live tracing is off until the app restarts."
         val IDLE_CHECK_INTERVAL = 1.seconds
     }
 }

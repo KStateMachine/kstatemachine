@@ -273,6 +273,8 @@ data class SnapshotRecord(
     override val seq: Long,
     override val ts: Long,
     val active: List<String>,
+    /** True if the machine was started and then stopped. A stopped machine has no active states. */
+    val stopped: Boolean = false,
 ) : TraceRecord(), MachineRecord
 
 /** Records [fromSeq]..[toSeq] of machine [m] were lost. The stream continues. */

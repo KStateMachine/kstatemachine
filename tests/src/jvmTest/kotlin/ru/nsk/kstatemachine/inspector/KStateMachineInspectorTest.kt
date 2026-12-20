@@ -25,6 +25,7 @@ import ru.nsk.kstatemachine.statemachine.StateMachine
 import ru.nsk.kstatemachine.statemachine.buildCreationArguments
 import ru.nsk.kstatemachine.statemachine.createStdLibStateMachine
 import ru.nsk.kstatemachine.statemachine.destroy
+import ru.nsk.kstatemachine.statemachine.stop
 import ru.nsk.kstatemachine.trace.Tracer
 import ru.nsk.kstatemachine.trace.format.*
 import java.util.Collections
@@ -71,8 +72,7 @@ class KStateMachineInspectorTest : FreeSpec({
         hello.appName shouldBe "test-app"
         hello.platform!! shouldContain "JVM"
         hello.libraryVersion.isNullOrBlank() shouldBe false
-        inspector.close()
-        inspector.awaitClosed()
+        inspector.closeAndWait()
         inspector.status shouldBe InspectorStatus.CLOSED
     }
 
@@ -163,8 +163,7 @@ class KStateMachineInspectorTest : FreeSpec({
         toggleMachine(inspector.tracer(), "m2")
         awaitUntil { viewer.knowsStateOf(2) }
 
-        inspector.close()
-        inspector.awaitClosed()
+        inspector.closeAndWait()
         viewer.records.filterIsInstance<DetachedRecord>().map { it.m to it.reason } shouldContainExactly listOf(
             "m1#1" to DetachReason.CLOSED, "m2#2" to DetachReason.CLOSED,
         )
@@ -213,6 +212,56 @@ class KStateMachineInspectorTest : FreeSpec({
         }
         viewer.records.filterIsInstance<DetachedRecord>().single().reason shouldBe DetachReason.MACHINE_RELEASED
         inspector.knownMachineIds.shouldBeEmpty()
+        inspector.close()
+    }
+
+    "machines released while no viewer is connected are forgotten and never replayed" {
+        val viewer = FakeViewer()
+        val viewerStarted = CompletableDeferred<Unit>()
+        viewer.connectGate = viewerStarted
+        val inspector = KStateMachineInspector(viewer, testConfig())
+        toggleMachine(inspector.tracer(), "released") // not referenced anywhere
+        val kept = toggleMachine(inspector.tracer(), "kept")
+
+        awaitUntil(timeout = 10_000.milliseconds) {
+            System.gc()
+            kept.processEvent(SwitchEvent) // the cache is cleaned up on records, without a viewer
+            inspector.knownMachineIds == setOf("kept#2")
+        }
+        viewerStarted.complete(Unit)
+        awaitUntil { viewer.knowsStateOf(1) }
+        viewer.records.none { (it as? MachineRecord)?.m == "released#1" || (it as? DetachedRecord)?.m == "released#1" } shouldBe true
+        inspector.close()
+    }
+
+    "a viewer connecting late sees that a machine is stopped" {
+        val viewer = FakeViewer()
+        val viewerStarted = CompletableDeferred<Unit>()
+        viewer.connectGate = viewerStarted
+        val inspector = KStateMachineInspector(viewer, testConfig())
+        val machine = toggleMachine(inspector.tracer())
+        machine.stop()
+        viewerStarted.complete(Unit)
+
+        awaitUntil { viewer.knowsStateOf(1) }
+        val snapshot = viewer.records.filterIsInstance<SnapshotRecord>().single()
+        snapshot.stopped shouldBe true
+        snapshot.active.shouldBeEmpty()
+
+        machine.start() // a restart has its own started record
+        awaitUntil { viewer.records.count { it is StartedRecord } == 2 }
+        viewer.records.checkSequenceIntegrity()
+        inspector.close()
+    }
+
+    "a viewer closing the connection during the handshake is retried" {
+        val logs = syncLogs()
+        val viewer = FakeViewer()
+        viewer.closingOnHello = 1 // for example the IDE is shutting down
+        val inspector = KStateMachineInspector(viewer, testConfig(logs))
+        awaitUntil { inspector.status == InspectorStatus.CONNECTED }
+        viewer.connectAttempts.get() shouldBe 2
+        logs.first() shouldContain "during the handshake"
         inspector.close()
     }
 

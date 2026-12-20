@@ -89,8 +89,7 @@ class InspectorWebSocketTest : FreeSpec({
             }
             machine.processEvent(SwitchEvent)
             awaitUntil { viewer.records.lastOrNull() is TransitionCompleteRecord }
-            inspector.close()
-            awaitUntil { viewer.records.lastOrNull() is DetachedRecord }
+            inspector.closeAndWait()
 
             viewer.received.forEach { it.shouldBeInstanceOf<DecodedLine.Record>() }
             val records = viewer.records
@@ -157,8 +156,7 @@ class InspectorWebSocketTest : FreeSpec({
         awaitUntil { logs.isNotEmpty() }
         inspector.status shouldBe InspectorStatus.CONNECTING
         logs.single() shouldContain "not reachable"
-        inspector.close()
-        inspector.awaitClosed()
+        inspector.closeAndWait()
         inspector.status shouldBe InspectorStatus.CLOSED
     }
 })

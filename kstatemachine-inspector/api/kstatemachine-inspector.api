@@ -33,6 +33,7 @@ public final class ru/nsk/kstatemachine/inspector/KStateMachineInspector : java/
 	public fun <init> (Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun close ()V
+	public final fun closeAndWait (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getStatus ()Lru/nsk/kstatemachine/inspector/InspectorStatus;
 	public final fun tracer ()Lru/nsk/kstatemachine/trace/Tracer;
 }

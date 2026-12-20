@@ -112,7 +112,10 @@ class TraceRecordMapper(
      * [seq] should be the seq of the last record of this machine, so readers see no gap.
      */
     fun snapshot(machine: StateMachine, seq: Long): SnapshotRecord =
-        SnapshotRecord(machineId(machine), seq, timestamp(), machine.activeStates().map { it.traceId })
+        SnapshotRecord(
+            machineId(machine), seq, timestamp(), machine.activeStates().map { it.traceId },
+            stopped = !machine.isRunning && !machine.isDestroyed,
+        )
 
     private fun TransitionParams<*>.eventInfo() = eventInfo(unwrappedEvent, unwrappedArgument)
 

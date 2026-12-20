@@ -14,6 +14,7 @@ import io.ktor.http.*
 import io.ktor.websocket.*
 import ru.nsk.kstatemachine.VisibleForTesting
 import ru.nsk.kstatemachine.trace.format.LiveProtocol
+import kotlin.time.Duration.Companion.seconds
 
 /** A connection to a viewer, carrying text frames. Replaceable in tests. */
 @VisibleForTesting
@@ -37,7 +38,11 @@ interface InspectorConnector {
 
 /** WebSocket connector, see [LiveProtocol] */
 internal class WebSocketConnector(private val host: String, private val port: Int) : InspectorConnector {
-    private val client = HttpClient(CIO) { install(WebSockets) }
+    private val client = HttpClient(CIO) {
+        install(WebSockets) {
+            pingInterval = 10.seconds // notices a viewer that disappeared without closing the connection
+        }
+    }
 
     override suspend fun connect(): InspectorConnection {
         val session = client.webSocketSession(method = HttpMethod.Get, host = host, port = port, path = LiveProtocol.PATH)

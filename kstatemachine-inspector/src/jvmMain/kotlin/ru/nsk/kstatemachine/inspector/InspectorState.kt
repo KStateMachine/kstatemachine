@@ -27,6 +27,7 @@ internal sealed interface OutItem {
         val toSeq: Long,
         val ts: Long,
         val active: List<String>,
+        val stopped: Boolean,
         val reason: String,
     ) : OutItem
 }
@@ -47,6 +48,7 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
         var started: StartedRecord? = null
         val active = LinkedHashSet<String>()
         var lastSeq = -1L
+        var stopped = false
     }
 
     private val lock = Any()
@@ -59,10 +61,12 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
     val wakeUp = Channel<Unit>(Channel.CONFLATED)
 
     /** True while a viewer is connected and accepted, records are queued only then */
+    @Volatile
     var isLive = false
         private set
 
     /** No records are accepted anymore */
+    @Volatile
     var isClosed = false
         private set
 
@@ -70,7 +74,12 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
         private set
 
     /** Called on a machine thread for each record of [machine] */
-    fun onRecord(machine: StateMachine?, record: TraceRecord): Unit = synchronized(lock) {
+    fun onRecord(machine: StateMachine?, record: TraceRecord) {
+        pollReleased() // cheap, keeps the cache clean also while no viewer is connected
+        onRecordLocked(machine, record)
+    }
+
+    private fun onRecordLocked(machine: StateMachine?, record: TraceRecord): Unit = synchronized(lock) {
         if (isClosed) return
         when (record) {
             is DetachedRecord -> entries.remove(record.m)
@@ -87,11 +96,19 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
             is StartedRecord -> {
                 entry.started = record
                 entry.active.clear()
+                entry.stopped = false
+            }
+            is StoppedRecord -> {
+                entry.stopped = true
+                entry.active.clear() // same as activeStates() of a stopped machine
             }
             is StateEnteredRecord -> if (record.state != entry.started?.root?.id) entry.active += record.state
             is StateExitedRecord -> entry.active -= record.state
             is TransitionCompleteRecord -> entry.active.replaceWith(record.active)
-            is SnapshotRecord -> entry.active.replaceWith(record.active)
+            is SnapshotRecord -> {
+                entry.active.replaceWith(record.active)
+                entry.stopped = record.stopped
+            }
             is DestroyedRecord -> entries.remove(record.m)
             else -> Unit
         }
@@ -120,7 +137,7 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
         val ts = timestamp()
         for ((id, entry) in entries) {
             val started = entry.started ?: continue
-            queue.addLast(OutItem.Resync(id, started, entry.lastSeq, ts, entry.active.toList(), reason))
+            queue.addLast(OutItem.Resync(id, started, entry.lastSeq, ts, entry.active.toList(), entry.stopped, reason))
         }
     }
 
@@ -128,7 +145,12 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
      * A viewer accepted the stream. In one step with switching to live, so that no record is lost or sent twice:
      * everything before is covered by the resync items, everything after is queued.
      */
-    fun goLive(): Unit = synchronized(lock) {
+    fun goLive() {
+        pollReleased() // released machines must not be replayed
+        goLiveLocked()
+    }
+
+    private fun goLiveLocked(): Unit = synchronized(lock) {
         if (isClosed) return
         isLive = true
         queue.clear()

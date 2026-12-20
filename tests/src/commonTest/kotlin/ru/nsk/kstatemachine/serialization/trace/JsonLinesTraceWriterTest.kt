@@ -8,6 +8,7 @@
 package ru.nsk.kstatemachine.serialization.trace
 
 import io.kotest.core.spec.style.FreeSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldEndWith
@@ -21,6 +22,7 @@ import ru.nsk.kstatemachine.event.Event
 import ru.nsk.kstatemachine.state.*
 import ru.nsk.kstatemachine.statemachine.buildCreationArguments
 import ru.nsk.kstatemachine.statemachine.destroy
+import ru.nsk.kstatemachine.statemachine.stop
 import ru.nsk.kstatemachine.transition.targetState
 import ru.nsk.kstatemachine.trace.Tracer
 import ru.nsk.kstatemachine.trace.format.*
@@ -128,6 +130,15 @@ class JsonLinesTraceWriterTest : FreeSpec({
                 last.reason shouldBe DetachReason.TRACER_FAILED
                 last.message!! shouldEndWith "disk full"
                 machine.isRunning shouldBe true
+            }
+
+            "snapshot tells whether the machine is stopped" {
+                val mapper = TraceRecordMapper()
+                val machine = createTestStateMachine(coroutineStarterType, name = "m") { initialState("a") }
+                mapper.snapshot(machine, seq = 0).stopped shouldBe false
+                machine.stop()
+                mapper.snapshot(machine, seq = 0).stopped shouldBe true
+                mapper.snapshot(machine, seq = 0).active.shouldBeEmpty()
             }
 
             "a shared writer gives composed machines distinct ids, contiguous seq and own active lists" {

@@ -589,17 +589,20 @@ public final class ru/nsk/kstatemachine/trace/format/RejectRecord$Companion {
 
 public final class ru/nsk/kstatemachine/trace/format/SnapshotRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
 	public static final field Companion Lru/nsk/kstatemachine/trace/format/SnapshotRecord$Companion;
-	public fun <init> (Ljava/lang/String;JJLjava/util/List;)V
+	public fun <init> (Ljava/lang/String;JJLjava/util/List;Z)V
+	public synthetic fun <init> (Ljava/lang/String;JJLjava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()J
 	public final fun component3 ()J
 	public final fun component4 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;JJLjava/util/List;)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
-	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/SnapshotRecord;Ljava/lang/String;JJLjava/util/List;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;JJLjava/util/List;Z)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/SnapshotRecord;Ljava/lang/String;JJLjava/util/List;ZILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActive ()Ljava/util/List;
 	public fun getM ()Ljava/lang/String;
 	public fun getSeq ()J
+	public final fun getStopped ()Z
 	public fun getTs ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

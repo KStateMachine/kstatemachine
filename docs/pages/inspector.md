@@ -46,6 +46,10 @@ val machine = createStateMachine(
 inspector.close()
 ```
 
+`close()` does not block. If the process exits right after it (for example at the end of `main` of a JVM app), call
+`closeAndWait()` instead, so the viewer is told that the machines are gone; the inspector's threads do not keep the
+process alive.
+
 There is no global setup: you own the inspector instance and decide which machines use it. Use a separate
 `tracer()` for each machine; one tracer may be shared only by machines running on the same thread. Composed (nested)
 machines are traced separately, give them a tracer too if you want to see them.
@@ -118,7 +122,7 @@ one clear message, stops sending (`inspector.status` is `REFUSED`), and the app 
 | `... did not answer the handshake ...`      | The viewer is probably an old plugin version without live tracing. Update the plugin. |
 | `... rejected this app ... It reads trace format 2.x, the app writes 1.0 ...` | The plugin is newer than the library in the app. Update the library, or follow the hint in the message. |
 | `... cannot read this trace: Trace format ... is not supported ... Update ...` | The plugin and the library use different major format versions. The message names the side to update. |
-| `... is not reachable ..., will retry`      | The viewer is not running, or `host`/`port` are wrong (see [Android](#android)). The inspector keeps trying. |
+| `... is not reachable ..., will retry`      | The viewer is not running, the plugin is an old version without the live view, or `host`/`port` are wrong (see [Android](#android)). The inspector keeps trying. |
 
 The trace format version, not the library version, decides compatibility (see
 [Format version](tracing.html#format-version)): any plugin and library that use the same major format version work

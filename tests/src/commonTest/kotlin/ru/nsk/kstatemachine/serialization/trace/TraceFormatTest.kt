@@ -35,6 +35,7 @@ private val GOLDEN_V1_0 = listOf(
     """{"t":"reject","reason":"version","supported":"1.x","hint":"update"}""",
     """{"t":"gap","m":"m#1","fromSeq":1,"toSeq":9,"reason":"NOT_CONNECTED"}""",
     """{"t":"detached","m":"m#1","reason":"MACHINE_RELEASED"}""",
+    """{"t":"snapshot","m":"m#1","seq":12,"ts":50,"active":[],"stopped":true}""",
 )
 
 /** Frame of a live stream, see [LiveProtocol]: records separated by `\n` */
@@ -55,6 +56,8 @@ class TraceFormatTest : FreeSpec({
         records[4].shouldBeInstanceOf<StateExitedRecord>().transition shouldBe "m/a@go"
         records[8] shouldBe GapRecord("m#1", 6, 9, GapReason.BUFFER_OVERFLOW)
         records[10] shouldBe DetachedRecord("m#1", DetachReason.CLOSED)
+        records.last().shouldBeInstanceOf<SnapshotRecord>().stopped shouldBe true
+        records[9].shouldBeInstanceOf<SnapshotRecord>().stopped shouldBe false // absent field
     }
 
     "records round-trip to the same golden lines" {

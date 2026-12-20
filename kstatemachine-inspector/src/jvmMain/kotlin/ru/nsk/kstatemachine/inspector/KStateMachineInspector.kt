@@ -47,7 +47,7 @@ enum class InspectorStatus {
  *     // ...
  * }
  * // when the app stops
- * inspector.close()
+ * inspector.close() // or closeAndWait() right before the process exits
  * ```
  *
  * Guarantees:
@@ -114,9 +114,15 @@ class KStateMachineInspector @VisibleForTesting constructor(
         }
     }
 
-    /** Waits until the inspector stops after [close], for tests */
-    @VisibleForTesting
-    suspend fun awaitClosed() = transportJob.join()
+    /**
+     * Like [close], but suspends until the viewer was told that the machines are detached (or a short time limit
+     * passed). Use it when the process exits right after, for example at the end of `main` of a JVM app:
+     * the inspector's threads do not keep the process alive.
+     */
+    suspend fun closeAndWait() {
+        close()
+        transportJob.join()
+    }
 
     /** Ids of machines the inspector currently knows, for tests */
     @VisibleForTesting
