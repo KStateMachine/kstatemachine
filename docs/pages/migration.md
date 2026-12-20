@@ -12,6 +12,9 @@ title: Migration guide
 - TOC
 {:toc}
 
+See also the [API stability policy](api_stability.html): which API is covered, how deprecations work and what
+`@ExperimentalKStateMachineApi` means.
+
 ## Migrating from versions older than v0.20.0
 
 v0.20.0 introduced built-in coroutines support and changed how state machines are created.

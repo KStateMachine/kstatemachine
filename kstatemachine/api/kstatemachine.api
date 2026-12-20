@@ -6,6 +6,9 @@ public final class ru/nsk/kstatemachine/LibraryUtilsKt {
 public abstract interface annotation class ru/nsk/kstatemachine/VisibleForTesting : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class ru/nsk/kstatemachine/annotation/ExperimentalKStateMachineApi : java/lang/annotation/Annotation {
+}
+
 public abstract interface class ru/nsk/kstatemachine/coroutines/Cancellable {
 	public abstract fun cancel ()V
 }

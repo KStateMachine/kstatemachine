@@ -223,6 +223,9 @@ Replace `<Tag>` with the current version shown in the Maven Central badge above.
 See the [full install guide](https://kstatemachine.github.io/kstatemachine/pages/install.html) for Gradle Kotlin DSL,
 Groovy DSL, and JitPack variants.
 
+KStateMachine is heading to a stable **1.x** line with semantic versioning and a deprecation cycle. See the
+[API stability policy](https://kstatemachine.github.io/kstatemachine/pages/api_stability.html).
+
 ---
 
 ## 🏗️ Build
@@ -257,7 +260,8 @@ When asking on other platforms, include a link to this repo or use the `#kstatem
 
 ## 🗺️ Roadmap
 
-- [ ] IntelliJ IDEA plugin — state machine visualization and editing
+- [ ] Live inspector — watch a running app's state machines in the IntelliJ plugin: active states, fired transitions and an event log
+- [ ] Stable 1.0 release with the [API stability policy](https://kstatemachine.github.io/kstatemachine/pages/api_stability.html)
 
 ---
 
