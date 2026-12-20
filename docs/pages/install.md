@@ -20,6 +20,9 @@ The library consists of the following components (artifacts):
 * `kstatemachine-coroutines` - (optional) add-ons for working with coroutines (depends on **Kotlin Coroutines library**)
 * `kstatemachine-serialization` - (optional) add-ons for serialization (depends on **Kotlin Serialization library**).
   Released in `v0.32.0`
+* `kstatemachine-trace-format` - (optional, comes with `kstatemachine-serialization`) data classes and reader for the
+  versioned [trace file format](tracing.html#trace-files). Does not depend on `kstatemachine`, so tools can read traces
+  without the library. Depends on **Kotlin Serialization library**.
 
 Please note that starting from `v0.22.0` the library switched to **Kotlin Multiplatform** and artifact naming has
 changed.

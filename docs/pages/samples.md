@@ -74,6 +74,13 @@ in the repository.
 | [ComposedMachinesSample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/ComposedMachinesSample.kt)               | Nest a state machine as a child state            |
 | [ParallelRegionListenersSample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/ParallelRegionListenersSample.kt) | Listen for all-of / any-of parallel state combos |
 
+### Tracing
+
+| Sample | What it shows |
+|--------|---------------|
+| [TracingSample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/TracingSample.kt) | Print trace events and inspect them in memory |
+| [TraceFileSample](https://github.com/KStateMachine/kstatemachine/blob/master/samples/src/commonMain/kotlin/ru/nsk/samples/TraceFileSample.kt) | Write and read a versioned JSON Lines trace |
+
 ### Persistence & export
 
 | Sample                                                                                                                                                                                                  | What it shows                                     |

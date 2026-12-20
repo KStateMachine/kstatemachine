@@ -46,6 +46,7 @@ Subsequent samples will use `createStateMachine()` function, but you can choose 
 | `doNotThrowOnMultipleTransitionsMatch` | `false`    | When multiple transitions match an event, selects the first one instead of throwing.                                                                                                            |
 | `requireNonBlankNames`                 | `DISABLED` | Throws on machine start if any state or transition has a null or blank name depending on a requirement.                                                                                         |
 | `eventRecordingArguments`              | `null`     | Enables event recording for later persistence/restoration. See [Persistence](https://kstatemachine.github.io/kstatemachine/pages/persistence.html).                                             |
+| `tracer`                               | `null`     | Reports structured trace events about everything the machine does. Experimental. See [Tracing](https://kstatemachine.github.io/kstatemachine/pages/tracing.html).                                |
 | `skipCoroutineScopeValidityCheck`      | `false`    | Skips the check that warns when a multithreaded dispatcher (e.g. `Dispatchers.Default`) is used. See [Multithreading](https://kstatemachine.github.io/kstatemachine/pages/multithreading.html). |
 
 ```kotlin

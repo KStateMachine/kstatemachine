@@ -7,6 +7,7 @@
 
 package ru.nsk.kstatemachine.statemachine
 
+import ru.nsk.kstatemachine.annotation.ExperimentalKStateMachineApi
 import ru.nsk.kstatemachine.coroutines.CoroutineAbstraction
 import ru.nsk.kstatemachine.event.*
 import ru.nsk.kstatemachine.isSubStateOf
@@ -16,6 +17,11 @@ import ru.nsk.kstatemachine.persistence.EventRecorderImpl
 import ru.nsk.kstatemachine.state.*
 import ru.nsk.kstatemachine.state.pseudo.UndoState
 import ru.nsk.kstatemachine.statemachine.ProcessingResult.*
+import ru.nsk.kstatemachine.trace.IgnoreReason
+import ru.nsk.kstatemachine.trace.TraceEvent
+import ru.nsk.kstatemachine.trace.TracerGuard
+import ru.nsk.kstatemachine.trace.captureStructure
+import ru.nsk.kstatemachine.trace.trace
 import ru.nsk.kstatemachine.transition.*
 import ru.nsk.kstatemachine.transition.TransitionDirectionProducerPolicy.DefaultPolicy
 import ru.nsk.kstatemachine.visitors.CheckMetaInfoStructureVisitor
@@ -26,7 +32,10 @@ import kotlin.reflect.KClass
 
 internal const val START_TRANSITION_NAME = "start transition"
 internal const val UNDO_TRANSITION_NAME = "undo transition"
+/** Library-generated transition used only for the machine entering itself on start, not added to any state */
+internal const val STARTING_TRANSITION_NAME = "Starting"
 
+@OptIn(ExperimentalKStateMachineApi::class)
 internal class StateMachineImpl(
     name: String?,
     childMode: ChildMode,
@@ -74,6 +83,14 @@ internal class StateMachineImpl(
 
     private var _areListenersMuted = false
     override val areListenersMuted get() = _areListenersMuted
+
+    internal val tracerGuard: TracerGuard? = creationArguments.tracer?.let { TracerGuard(it, this) }
+
+    /** Sequence number of the next trace event about this machine, whichever tracer receives it */
+    internal var nextTraceSeq = 0L
+
+    /** Why the last event was ignored, only for tracing. Set by [doProcessEvent] before it returns false. */
+    private var ignoreReason = IgnoreReason.NO_MATCHING_TRANSITION
 
     /** [DeferredEvent]s that are not ready yet, the oldest first */
     private val heldEvents = mutableListOf<EventAndArgument<*>>()
@@ -176,8 +193,23 @@ internal class StateMachineImpl(
         _isRunning = true
         _hasProcessedEvents = false
         log { "$this started" }
+        traceStarted()
         machineNotify { onStarted(transitionParams) }
         doEnter(transitionParams)
+    }
+
+    /**
+     * The structure is captured only when somebody traces this machine. A failure to capture it is reported through
+     * the tracer guard (which disables tracing), so it never affects the machine.
+     */
+    private suspend fun traceStarted() {
+        if (tracerGuard?.isEnabled != true) return
+        val structure = try {
+            Result.success(captureStructure())
+        } catch (t: Throwable) {
+            Result.failure(t)
+        }
+        trace { m, seq, time -> TraceEvent.Started(m, seq, time, structure.getOrThrow()) }
     }
 
     /** Should be called only from [runCheckingExceptions] */
@@ -185,6 +217,7 @@ internal class StateMachineImpl(
         _isRunning = false
         recursiveStop()
         log { "$this stopped" }
+        trace { m, seq, time -> TraceEvent.Stopped(m, seq, time) }
         machineNotify { onStopped() }
     }
 
@@ -217,6 +250,7 @@ internal class StateMachineImpl(
             check(isRunning || event is DestroyEvent) { "$this is not started, call ${::start.name}() first" }
 
             if (isProcessingEvent) {
+                trace { m, seq, time -> TraceEvent.EventPending(m, seq, time, eventAndArgument) }
                 pendingEventHandler.onPendingEvent(eventAndArgument)
                 // pending event cannot be processed while previous event is still processing
                 // even if PendingEventHandler does not throw. QueuePendingEventHandler implementation stores such events
@@ -255,6 +289,7 @@ internal class StateMachineImpl(
 
     private suspend fun hold(eventAndArgument: EventAndArgument<*>) {
         log { "$this holds ${eventAndArgument.event::class.simpleName} until it is ready" }
+        trace { m, seq, time -> TraceEvent.EventDeferred(m, seq, time, eventAndArgument) }
         heldEvents += eventAndArgument
         _hasProcessedEvents = true
     }
@@ -263,7 +298,10 @@ internal class StateMachineImpl(
 
     override suspend fun cancelDeferredEvent(event: DeferredEvent): Boolean = coroutineAbstraction.withContext {
         val isRemoved = heldEvents.removeAll { it.event === event }
-        if (isRemoved) log { "$this cancelled held ${event::class.simpleName}" }
+        if (isRemoved) {
+            log { "$this cancelled held ${event::class.simpleName}" }
+            trace { m, seq, time -> TraceEvent.EventDeferredCancelled(m, seq, time, event) }
+        }
         isRemoved
     }
 
@@ -283,6 +321,8 @@ internal class StateMachineImpl(
             val index = indexOfHeld(held, snapshotIndex)
             if (index == -1) continue // cancelled by its own isReady()
             heldEvents.removeAt(index)
+            log { "$this releases held ${held.event::class.simpleName}" }
+            trace { m, seq, time -> TraceEvent.EventDeferredReleased(m, seq, time, held) }
             onReleased(held, process(held))
             return true
         }
@@ -344,6 +384,10 @@ internal class StateMachineImpl(
             }
             IGNORED -> {
                 log { "$this ignored ${step1Result.wrappedEventAndArgument.event::class.simpleName}" }
+                val reason = ignoreReason
+                trace { m, seq, time ->
+                    TraceEvent.EventIgnored(m, seq, time, step1Result.wrappedEventAndArgument, reason)
+                }
                 ignoredEventHandler.onIgnoredEvent(step1Result.wrappedEventAndArgument)
             }
             PENDING -> error("Internal error, $PENDING is not expected here")
@@ -406,6 +450,7 @@ internal class StateMachineImpl(
             result = block()
         } catch (e: Exception) {
             log { "Fatal exception happened, $this machine is in unpredictable state and will be destroyed: $e" }
+            trace { m, seq, time -> TraceEvent.FatalError(m, seq, time, e) }
             runCatching { doDestroy() }
             throw e
         }
@@ -421,8 +466,10 @@ internal class StateMachineImpl(
      */
     private suspend fun <E : Event> doProcessEvent(eventAndArgument: EventAndArgument<E>): Boolean {
         val (event, argument) = eventAndArgument
+        ignoreReason = IgnoreReason.NO_MATCHING_TRANSITION
         if (isFinished) {
             log { "$this is finished, skipping event ${event::class.simpleName}, with argument $argument" }
+            ignoreReason = IgnoreReason.MACHINE_FINISHED
             return false
         }
 
@@ -430,6 +477,7 @@ internal class StateMachineImpl(
 
         if (event is ConditionalEvent && !event.isSatisfied(this)) {
             log { "$this rejected ${event::class.simpleName}, its condition is not satisfied" }
+            ignoreReason = IgnoreReason.CONDITION_NOT_SATISFIED
             return false
         }
 
@@ -447,6 +495,7 @@ internal class StateMachineImpl(
             val targetsText = if (targetStates.isNotEmpty()) "to [${targetStates.joinToString()}]" else "[target-less]"
             "${event::class.simpleName} triggers $transition from ${transition.sourceState} $targetsText"
         }
+        trace { m, seq, time -> TraceEvent.TransitionTriggered(m, seq, time, transitionParams, targetStates) }
 
         transition.transitionNotify { onTriggered(transitionParams) }
         machineNotify { onTransitionTriggered(transitionParams) }
@@ -456,6 +505,8 @@ internal class StateMachineImpl(
         recursiveAfterTransitionComplete(transitionParams)
 
         val activeStates = activeStates()
+        log { "$transition complete, active [${activeStates.joinToString()}]" }
+        trace { m, seq, time -> TraceEvent.TransitionComplete(m, seq, time, transitionParams, activeStates) }
         transition.transitionNotify { onComplete(activeStates, transitionParams) }
         machineNotify { onTransitionComplete(activeStates, transitionParams) }
 
@@ -485,6 +536,7 @@ internal class StateMachineImpl(
         _isDestroyed = true
         machineNotify { onDestroyed() }
         log { "$this destroyed" }
+        trace { m, seq, time -> TraceEvent.Destroyed(m, seq, time) }
         accept(CleanupVisitor())
     }
 }
@@ -508,7 +560,7 @@ internal suspend inline fun <reified E : StartEvent> makeStartTransitionParams(
     argument: Any?
 ): TransitionParams<*> {
     val transition = DefaultTransition(
-        "Starting",
+        STARTING_TRANSITION_NAME,
         EventMatcher.isInstanceOf<E>(),
         TransitionType.LOCAL,
         null,

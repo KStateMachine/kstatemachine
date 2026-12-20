@@ -2,3 +2,27 @@ public final class ru/nsk/kstatemachine/serialization/persistence/RecordedEvents
 	public static final fun getKStateMachineSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
 }
 
+public final class ru/nsk/kstatemachine/serialization/trace/JsonLinesTraceWriter : ru/nsk/kstatemachine/trace/Tracer {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lru/nsk/kstatemachine/serialization/trace/TraceRecordMapper;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lru/nsk/kstatemachine/serialization/trace/TraceRecordMapper;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun onTrace (Lru/nsk/kstatemachine/trace/TraceEvent;)V
+	public fun onTracingDisabled (Ljava/lang/Throwable;)V
+}
+
+public final class ru/nsk/kstatemachine/serialization/trace/TraceRecordMapper {
+	public static final field Companion Lru/nsk/kstatemachine/serialization/trace/TraceRecordMapper$Companion;
+	public static final field DEFAULT_MAX_STRING_LENGTH I
+	public fun <init> ()V
+	public synthetic fun <init> (IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKnownMachines ()Ljava/util/Map;
+	public final fun machineId (Lru/nsk/kstatemachine/statemachine/StateMachine;)Ljava/lang/String;
+	public final fun map (Lru/nsk/kstatemachine/trace/TraceEvent;)Lru/nsk/kstatemachine/trace/format/TraceRecord;
+	public final fun snapshot (Lru/nsk/kstatemachine/statemachine/StateMachine;J)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
+	public final fun timestamp-6eNON_k (J)J
+	public static synthetic fun timestamp-6eNON_k$default (Lru/nsk/kstatemachine/serialization/trace/TraceRecordMapper;JILjava/lang/Object;)J
+}
+
+public final class ru/nsk/kstatemachine/serialization/trace/TraceRecordMapper$Companion {
+}
+

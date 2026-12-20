@@ -1,0 +1,994 @@
+public final class ru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public final fun getState ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/ChoiceResolvedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class ru/nsk/kstatemachine/trace/format/Compatibility {
+}
+
+public final class ru/nsk/kstatemachine/trace/format/Compatibility$Compatible : ru/nsk/kstatemachine/trace/format/Compatibility {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/Compatibility$Compatible;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/Compatibility$Incompatible : ru/nsk/kstatemachine/trace/format/Compatibility {
+	public fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Lru/nsk/kstatemachine/trace/format/FormatVersion;)V
+	public final fun component1 ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public final fun component2 ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public final fun copy (Lru/nsk/kstatemachine/trace/format/FormatVersion;Lru/nsk/kstatemachine/trace/format/FormatVersion;)Lru/nsk/kstatemachine/trace/format/Compatibility$Incompatible;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/Compatibility$Incompatible;Lru/nsk/kstatemachine/trace/format/FormatVersion;Lru/nsk/kstatemachine/trace/format/FormatVersion;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/Compatibility$Incompatible;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDataVersion ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getReaderVersion ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class ru/nsk/kstatemachine/trace/format/DecodedLine {
+	public abstract fun getLine ()Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DecodedLine$Malformed : ru/nsk/kstatemachine/trace/format/DecodedLine {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/DecodedLine$Malformed;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/DecodedLine$Malformed;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/DecodedLine$Malformed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Ljava/lang/String;
+	public fun getLine ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DecodedLine$Record : ru/nsk/kstatemachine/trace/format/DecodedLine {
+	public fun <init> (Lru/nsk/kstatemachine/trace/format/TraceRecord;Ljava/lang/String;)V
+	public final fun component1 ()Lru/nsk/kstatemachine/trace/format/TraceRecord;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lru/nsk/kstatemachine/trace/format/TraceRecord;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/DecodedLine$Record;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/DecodedLine$Record;Lru/nsk/kstatemachine/trace/format/TraceRecord;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/DecodedLine$Record;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getLine ()Ljava/lang/String;
+	public final fun getRecord ()Lru/nsk/kstatemachine/trace/format/TraceRecord;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DecodedLine$Unknown : ru/nsk/kstatemachine/trace/format/DecodedLine {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/DecodedLine$Unknown;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/DecodedLine$Unknown;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/DecodedLine$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getLine ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DestroyedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/DestroyedRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;JJ)Lru/nsk/kstatemachine/trace/format/DestroyedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/DestroyedRecord;Ljava/lang/String;JJILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/DestroyedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/DestroyedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/DestroyedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/DestroyedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/DestroyedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DestroyedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DetachReason {
+	public static final field CLOSED Ljava/lang/String;
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/DetachReason;
+	public static final field TRACER_FAILED Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DetachedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/DetachedRecord$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/DetachedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/DetachedRecord;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/DetachedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getM ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/DetachedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/DetachedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/DetachedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/DetachedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/DetachedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventCancelledRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/EventCancelledRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public final fun copy (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)Lru/nsk/kstatemachine/trace/format/EventCancelledRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/EventCancelledRecord;Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/EventCancelledRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/EventCancelledRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/EventCancelledRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/EventCancelledRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/EventCancelledRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventCancelledRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventDeferredRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/EventDeferredRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public final fun copy (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)Lru/nsk/kstatemachine/trace/format/EventDeferredRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/EventDeferredRecord;Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/EventDeferredRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/EventDeferredRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/EventDeferredRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/EventDeferredRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/EventDeferredRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventDeferredRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventIgnoredRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/EventIgnoredRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/EventIgnoredRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/EventIgnoredRecord;Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/EventIgnoredRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public fun getM ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/EventIgnoredRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/EventIgnoredRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/EventIgnoredRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/EventIgnoredRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventIgnoredRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventInfo {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/EventInfo$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/EventInfo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArgument ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/EventInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/EventInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/EventInfo;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventPendingRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/EventPendingRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public final fun copy (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)Lru/nsk/kstatemachine/trace/format/EventPendingRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/EventPendingRecord;Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/EventPendingRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/EventPendingRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/EventPendingRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/EventPendingRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/EventPendingRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventPendingRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventReleasedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/EventReleasedRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public final fun copy (Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;)Lru/nsk/kstatemachine/trace/format/EventReleasedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/EventReleasedRecord;Ljava/lang/String;JJLru/nsk/kstatemachine/trace/format/EventInfo;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/EventReleasedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/EventReleasedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/EventReleasedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/EventReleasedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/EventReleasedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/EventReleasedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface annotation class ru/nsk/kstatemachine/trace/format/ExperimentalTraceFormatApi : java/lang/annotation/Annotation {
+}
+
+public final class ru/nsk/kstatemachine/trace/format/FatalErrorRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/FatalErrorRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;)Lru/nsk/kstatemachine/trace/format/FatalErrorRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/FatalErrorRecord;Ljava/lang/String;JJLjava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/FatalErrorRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getM ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/FatalErrorRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/FatalErrorRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/FatalErrorRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/FatalErrorRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/FatalErrorRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/FormatVersion : java/lang/Comparable {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/FormatVersion$Companion;
+	public fun <init> (II)V
+	public final fun canRead (Lru/nsk/kstatemachine/trace/format/FormatVersion;)Z
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo (Lru/nsk/kstatemachine/trace/format/FormatVersion;)I
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/FormatVersion;IIILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMajor ()I
+	public final fun getMinor ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/FormatVersion$Companion {
+	public final fun parseOrNull (Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/FormatVersionKt {
+	public static final fun getTRACE_FORMAT_VERSION ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/GapReason {
+	public static final field BUFFER_OVERFLOW Ljava/lang/String;
+	public static final field CONVERSION_FAILED Ljava/lang/String;
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/GapReason;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/GapRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/GapRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;)Lru/nsk/kstatemachine/trace/format/GapRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/GapRecord;Ljava/lang/String;JJLjava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/GapRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFromSeq ()J
+	public final fun getM ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getToSeq ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/GapRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/GapRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/GapRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/GapRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/GapRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/HeaderRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/HeaderRecord$Companion;
+	public fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/HeaderRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/HeaderRecord;Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/HeaderRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppName ()Ljava/lang/String;
+	public final fun getLibraryVersion ()Ljava/lang/String;
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun getV ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/HeaderRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/HeaderRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/HeaderRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/HeaderRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/HeaderRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/HelloRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/HelloRecord$Companion;
+	public fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/HelloRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/HelloRecord;Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/HelloRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppName ()Ljava/lang/String;
+	public final fun getClientVersion ()Ljava/lang/String;
+	public final fun getLibraryVersion ()Ljava/lang/String;
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun getV ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/HelloRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/HelloRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/HelloRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/HelloRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/HelloRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public abstract fun getM ()Ljava/lang/String;
+	public abstract fun getSeq ()J
+	public abstract fun getTs ()J
+}
+
+public final class ru/nsk/kstatemachine/trace/format/RejectRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/RejectRecord$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/RejectRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/RejectRecord;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/RejectRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHint ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getSupported ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/RejectRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/RejectRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/RejectRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/RejectRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/RejectRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/SnapshotRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/SnapshotRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;JJLjava/util/List;)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/SnapshotRecord;Ljava/lang/String;JJLjava/util/List;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Ljava/util/List;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/SnapshotRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/SnapshotRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/SnapshotRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/SnapshotRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/SnapshotRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StartedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/StartedRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;ILru/nsk/kstatemachine/trace/format/StateNodeRecord;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()I
+	public final fun component6 ()Lru/nsk/kstatemachine/trace/format/StateNodeRecord;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;ILru/nsk/kstatemachine/trace/format/StateNodeRecord;)Lru/nsk/kstatemachine/trace/format/StartedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/StartedRecord;Ljava/lang/String;JJLjava/lang/String;ILru/nsk/kstatemachine/trace/format/StateNodeRecord;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/StartedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getM ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRoot ()Lru/nsk/kstatemachine/trace/format/StateNodeRecord;
+	public fun getSeq ()J
+	public final fun getStructureHashCode ()I
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/StartedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/StartedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/StartedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/StartedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StartedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateEnteredRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/StateEnteredRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/StateEnteredRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/StateEnteredRecord;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/StateEnteredRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public final fun getState ()Ljava/lang/String;
+	public final fun getTransition ()Ljava/lang/String;
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/StateEnteredRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/StateEnteredRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/StateEnteredRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/StateEnteredRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateEnteredRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateExitedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/StateExitedRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/StateExitedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/StateExitedRecord;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/StateExitedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public final fun getState ()Ljava/lang/String;
+	public final fun getTransition ()Ljava/lang/String;
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/StateExitedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/StateExitedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/StateExitedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/StateExitedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateExitedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateFinishedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/StateFinishedRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/StateFinishedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/StateFinishedRecord;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/StateFinishedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public final fun getState ()Ljava/lang/String;
+	public final fun getTransition ()Ljava/lang/String;
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/StateFinishedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/StateFinishedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/StateFinishedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/StateFinishedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateFinishedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateNodeRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/StateNodeRecord$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/util/List;Ljava/util/List;)Lru/nsk/kstatemachine/trace/format/StateNodeRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/StateNodeRecord;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/util/List;Ljava/util/List;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/StateNodeRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getData ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInitial ()Z
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParallel ()Z
+	public final fun getTransitions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/StateNodeRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/StateNodeRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/StateNodeRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/StateNodeRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StateNodeRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StoppedRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/StoppedRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;JJ)Lru/nsk/kstatemachine/trace/format/StoppedRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/StoppedRecord;Ljava/lang/String;JJILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/StoppedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/StoppedRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/StoppedRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/StoppedRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/StoppedRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/StoppedRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TraceJsonLines {
+	public static final field FILE_EXTENSION Ljava/lang/String;
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/TraceJsonLines;
+	public final fun decode (Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/DecodedLine;
+	public final fun encode (Lru/nsk/kstatemachine/trace/format/TraceRecord;)Ljava/lang/String;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TraceJsonLinesKt {
+	public static final fun checkCompatibility (Lru/nsk/kstatemachine/trace/format/FormatVersion;Lru/nsk/kstatemachine/trace/format/FormatVersion;)Lru/nsk/kstatemachine/trace/format/Compatibility;
+	public static synthetic fun checkCompatibility$default (Lru/nsk/kstatemachine/trace/format/FormatVersion;Lru/nsk/kstatemachine/trace/format/FormatVersion;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/Compatibility;
+}
+
+public abstract class ru/nsk/kstatemachine/trace/format/TraceRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/TraceRecord$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public static final synthetic fun write$Self (Lru/nsk/kstatemachine/trace/format/TraceRecord;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TraceRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TransitionCompleteRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/TransitionCompleteRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;Ljava/util/List;)Lru/nsk/kstatemachine/trace/format/TransitionCompleteRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/TransitionCompleteRecord;Ljava/lang/String;JJLjava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/TransitionCompleteRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Ljava/util/List;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public final fun getTransition ()Ljava/lang/String;
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/TransitionCompleteRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/TransitionCompleteRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/TransitionCompleteRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/TransitionCompleteRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TransitionCompleteRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TransitionNodeRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/TransitionNodeRecord$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lru/nsk/kstatemachine/trace/format/TransitionNodeRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/TransitionNodeRecord;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/TransitionNodeRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getJoinSources ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTargets ()Ljava/util/List;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/TransitionNodeRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/TransitionNodeRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/TransitionNodeRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/TransitionNodeRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TransitionNodeRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord : ru/nsk/kstatemachine/trace/format/TraceRecord, ru/nsk/kstatemachine/trace/format/MachineRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;Lru/nsk/kstatemachine/trace/format/EventInfo;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;Lru/nsk/kstatemachine/trace/format/EventInfo;Ljava/util/List;)Lru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord;Ljava/lang/String;JJLjava/lang/String;Lru/nsk/kstatemachine/trace/format/EventInfo;Ljava/util/List;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lru/nsk/kstatemachine/trace/format/EventInfo;
+	public fun getM ()Ljava/lang/String;
+	public fun getSeq ()J
+	public final fun getTargets ()Ljava/util/List;
+	public final fun getTransition ()Ljava/lang/String;
+	public fun getTs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/TransitionTriggeredRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/WelcomeRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
+	public static final field Companion Lru/nsk/kstatemachine/trace/format/WelcomeRecord$Companion;
+	public fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/WelcomeRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/WelcomeRecord;Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/WelcomeRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getServerName ()Ljava/lang/String;
+	public final fun getServerVersion ()Ljava/lang/String;
+	public final fun getV ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ru/nsk/kstatemachine/trace/format/WelcomeRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/WelcomeRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lru/nsk/kstatemachine/trace/format/WelcomeRecord;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lru/nsk/kstatemachine/trace/format/WelcomeRecord;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/WelcomeRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+

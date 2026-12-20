@@ -104,6 +104,12 @@ kotlin {
             executable(KotlinCompilation.MAIN_COMPILATION_NAME, "TypesafeTransitionSample") {
                 mainClass.set("ru.nsk.samples.TypesafeTransitionSampleKt")
             }
+            executable(KotlinCompilation.MAIN_COMPILATION_NAME, "TracingSample") {
+                mainClass.set("ru.nsk.samples.TracingSampleKt")
+            }
+            executable(KotlinCompilation.MAIN_COMPILATION_NAME, "TraceFileSample") {
+                mainClass.set("ru.nsk.samples.TraceFileSampleKt")
+            }
             executable(KotlinCompilation.MAIN_COMPILATION_NAME, "TargetlessTransitionSample") {
                 mainClass.set("ru.nsk.samples.TargetlessTransitionSampleKt")
             }

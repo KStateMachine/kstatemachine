@@ -29,8 +29,8 @@ Before `1.0.0` (the `0.x` line) minor releases may still contain breaking change
 
 ## What is covered
 
-The **stable public API** of the published artifacts: `kstatemachine`, `kstatemachine-coroutines` and
-`kstatemachine-serialization`. Binary (JVM) compatibility is kept across all `1.x` releases. Source compatibility
+The **stable public API** of the published artifacts: `kstatemachine`, `kstatemachine-coroutines`,
+`kstatemachine-serialization` and `kstatemachine-trace-format`. Binary (JVM) compatibility is kept across all `1.x` releases. Source compatibility
 is kept too, with one planned exception: a deprecation that has been at `WARNING` for at least one minor release
 may be raised to `ERROR` (see [Deprecation cycle](#deprecation-cycle)). This is the same model the Kotlin standard
 library uses.
@@ -81,6 +81,9 @@ kotlin {
 }
 ```
 
+`kstatemachine-trace-format` does not depend on the library, so it has its own opt-in annotation with the same
+meaning: `@ExperimentalTraceFormatApi` (`ru.nsk.kstatemachine.trace.format.ExperimentalTraceFormatApi`).
+
 Experimental API is tested and usable in production, but its shape may still change in a **minor** release
 without a deprecation cycle. Once it is considered settled, it graduates to stable in a minor release: the
 annotation is removed and from then on the regular deprecation cycle applies.
@@ -103,3 +106,10 @@ If you need saved data to survive an upgrade:
 
 * Restore and re-save it with the old version, or keep the old version until the data is no longer needed.
 * Or, if you are sure the machine itself did not change, pass `disableStructureHashCodeCheck = true` when restoring.
+
+## Versioned formats
+
+Trace files and live trace streams use a format with its own `major.minor` version, independent of the library
+version. A minor format version only adds data and stays readable by older readers of the same major version; a
+major format version change is detected and reported as incompatible instead of failing at runtime.
+See [Tracing: format version](tracing.html#format-version).

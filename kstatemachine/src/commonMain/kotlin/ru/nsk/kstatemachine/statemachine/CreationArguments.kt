@@ -7,6 +7,9 @@
 
 package ru.nsk.kstatemachine.statemachine
 
+import ru.nsk.kstatemachine.annotation.ExperimentalKStateMachineApi
+import ru.nsk.kstatemachine.trace.TraceEvent
+import ru.nsk.kstatemachine.trace.Tracer
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
@@ -64,6 +67,16 @@ interface CreationArguments {
      * Default: false
      */
     val skipCoroutineScopeValidityCheck: Boolean
+
+    /**
+     * If set, the machine reports structured [TraceEvent]s about everything it does to this [Tracer].
+     * A failing tracer never affects the machine, see [Tracer] for the contract.
+     * Tracing is per machine: a machine composed into this one is not traced by this tracer, set one on it as well.
+     * Not part of [ru.nsk.kstatemachine.visitors.structureHashCode].
+     * Default: null
+     */
+    @ExperimentalKStateMachineApi
+    val tracer: Tracer? get() = null
 }
 
 interface CreationArgumentsBuilder : CreationArguments {
@@ -73,6 +86,9 @@ interface CreationArgumentsBuilder : CreationArguments {
     override var requireNonBlankNames: NonBlankNamesRequirement
     override var eventRecordingArguments: EventRecordingArguments?
     override var skipCoroutineScopeValidityCheck: Boolean
+
+    @ExperimentalKStateMachineApi
+    override var tracer: Tracer?
 }
 
 private data class CreationArgumentsBuilderImpl(
@@ -82,14 +98,22 @@ private data class CreationArgumentsBuilderImpl(
     override var requireNonBlankNames: NonBlankNamesRequirement = NonBlankNamesRequirement.DISABLED,
     override var eventRecordingArguments: EventRecordingArguments? = null,
     override var skipCoroutineScopeValidityCheck: Boolean = false,
-) : CreationArgumentsBuilder
+) : CreationArgumentsBuilder {
+    /**
+     * Intentionally not a constructor property: it must not take part in data class toString()/equals(),
+     * because toString() is a part of structureHashCode, which must not depend on tracing.
+     */
+    @ExperimentalKStateMachineApi
+    override var tracer: Tracer? = null
+}
 
-@OptIn(ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class, ExperimentalKStateMachineApi::class)
 fun buildCreationArguments(builder: CreationArgumentsBuilder.() -> Unit): CreationArguments {
     contract {
         callsInPlace(builder, InvocationKind.EXACTLY_ONCE)
     }
-    return CreationArgumentsBuilderImpl().apply(builder).copy()
+    val built = CreationArgumentsBuilderImpl().apply(builder)
+    return built.copy().also { it.tracer = built.tracer }
 }
 
 interface EventRecordingArguments {

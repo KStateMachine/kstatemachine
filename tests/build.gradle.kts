@@ -17,6 +17,10 @@ kotlin {
     }
 
     sourceSets {
+        all {
+            languageSettings.optIn("ru.nsk.kstatemachine.annotation.ExperimentalKStateMachineApi")
+            languageSettings.optIn("ru.nsk.kstatemachine.trace.format.ExperimentalTraceFormatApi")
+        }
         commonTest {
             dependencies {
                 implementation(project(":kstatemachine-coroutines"))
@@ -39,6 +43,7 @@ dependencies {
     kover(project(":kstatemachine"))
     kover(project(":kstatemachine-coroutines"))
     kover(project(":kstatemachine-serialization"))
+    kover(project(":kstatemachine-trace-format"))
 }
 
 kover.reports.verify.rule {

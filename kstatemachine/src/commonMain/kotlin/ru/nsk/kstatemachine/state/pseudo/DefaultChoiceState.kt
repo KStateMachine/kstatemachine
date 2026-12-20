@@ -7,6 +7,9 @@
 
 package ru.nsk.kstatemachine.state.pseudo
 
+import ru.nsk.kstatemachine.annotation.ExperimentalKStateMachineApi
+import ru.nsk.kstatemachine.trace.TraceEvent
+import ru.nsk.kstatemachine.trace.trace
 import ru.nsk.kstatemachine.state.*
 import ru.nsk.kstatemachine.transition.EventAndArgument
 import ru.nsk.kstatemachine.transition.TransitionDirection
@@ -39,13 +42,17 @@ open class DefaultChoiceDataState<D : Any>(
     override val lastData: D get() = error("PseudoState $this can not have lastData")
 }
 
+@OptIn(ExperimentalKStateMachineApi::class)
 private suspend fun IState.internalResolveTargetState(
     policy: TransitionDirectionProducerPolicy<*>,
     choiceAction: suspend EventAndArgument<*>.() -> IState
 ): TransitionDirection {
     return when (policy) {
         is TransitionDirectionProducerPolicy.DefaultPolicy -> policy.targetState(
-            policy.eventAndArgument.choiceAction().also { log { "$this resolved to $it" } }
+            policy.eventAndArgument.choiceAction().also { target ->
+                log { "$this resolved to $target" }
+                trace { m, seq, time -> TraceEvent.ChoiceResolved(m, seq, time, this, target) }
+            }
         )
         is TransitionDirectionProducerPolicy.CollectTargetStatesPolicy -> noTransition()
         is TransitionDirectionProducerPolicy.UnsafeCollectTargetStatesPolicy -> policy.targetState(policy.eventAndArgument.choiceAction())

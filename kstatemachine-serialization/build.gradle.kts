@@ -13,6 +13,8 @@ kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     sourceSets.all {
         languageSettings.apply {
+            optIn("ru.nsk.kstatemachine.annotation.ExperimentalKStateMachineApi")
+            optIn("ru.nsk.kstatemachine.trace.format.ExperimentalTraceFormatApi")
             languageVersion = libs.versions.kotlin.language.get()
             apiVersion = libs.versions.kotlin.language.get()
         }
@@ -41,6 +43,7 @@ kotlin {
         commonMain {
             dependencies {
                 api(project(":kstatemachine"))
+                api(project(":kstatemachine-trace-format"))
                 api(libs.kotlinx.serialization.json)
             }
         }

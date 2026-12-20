@@ -7,6 +7,9 @@
 
 package ru.nsk.kstatemachine.state
 
+import ru.nsk.kstatemachine.annotation.ExperimentalKStateMachineApi
+import ru.nsk.kstatemachine.trace.TraceEvent
+import ru.nsk.kstatemachine.trace.trace
 import ru.nsk.kstatemachine.*
 import ru.nsk.kstatemachine.event.Event
 import ru.nsk.kstatemachine.event.FinishedEvent
@@ -22,6 +25,7 @@ import ru.nsk.kstatemachine.transition.TransitionType.EXTERNAL
 /**
  * Base [IState] implementation for all states
  */
+@OptIn(ExperimentalKStateMachineApi::class)
 open class BaseStateImpl(
     override val name: String?,
     override val childMode: ChildMode,
@@ -147,6 +151,8 @@ open class BaseStateImpl(
             if (parent != null) machine.log { "Parent $parent entering child $this" }
             data.isActive = true
             onDoEnter(transitionParams)
+            // after onDoEnter(), so a data state already has its data when the event is delivered
+            trace { m, seq, time -> TraceEvent.StateEntered(m, seq, time, this, transitionParams) }
             stateNotify { onEntry(transitionParams) }
             machine.machineNotify { onStateEntry(this@BaseStateImpl, transitionParams) }
         }
@@ -155,6 +161,7 @@ open class BaseStateImpl(
     override suspend fun doExit(transitionParams: TransitionParams<*>) {
         if (isActive) {
             log { "Exiting $this" }
+            trace { m, seq, time -> TraceEvent.StateExited(m, seq, time, this, transitionParams) }
             onDoExit(transitionParams)
             data.currentState = null
             data.isFinished = false
@@ -327,6 +334,7 @@ open class BaseStateImpl(
 
     private suspend fun notifyStateFinish(state: InternalState, transitionParams: TransitionParams<*>) {
         log { "$this finished" }
+        trace { m, seq, time -> TraceEvent.StateFinished(m, seq, time, this, transitionParams) }
         stateNotify { onFinished(transitionParams) }
         machine.machineNotify { onStateFinished(this@BaseStateImpl, transitionParams) }
         // there is no sense to send event on state machine finish as it stops processing events in this case

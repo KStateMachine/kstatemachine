@@ -43,6 +43,9 @@ createStateMachine(scope) {
 }
 ```
 
+For structured output that you can assert on in tests (including ignored events and their reasons), use
+[tracing](tracing.html), for example with `InMemoryTracer`.
+
 From inside a state callback you can write to the machine's logger via the `IState.log {}` extension:
 
 ```kotlin
