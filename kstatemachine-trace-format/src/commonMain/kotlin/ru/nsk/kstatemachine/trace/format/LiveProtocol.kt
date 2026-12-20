@@ -20,7 +20,8 @@ package ru.nsk.kstatemachine.trace.format
  * 2. The server answers with a frame with a single [WelcomeRecord] or [RejectRecord].
  *    It rejects a client whose [HelloRecord.v] it cannot read (see [checkCompatibility]).
  * 3. After a welcome the client checks that the server can read its version too. If it cannot, or the server
- *    rejected it, or did not answer in time, the client tells the user once and does not send to that server again.
+ *    rejected it, the client tells the user once and does not send to that server again. A server that does not
+ *    answer in time may be busy, the client tries again a few times before it gives up the same way.
  * 4. After a welcome the client sends machine records. For each machine it starts with that machine's
  *    [StartedRecord]; if records were not sent since then, a [GapRecord] with [GapReason.NOT_CONNECTED] and a
  *    [SnapshotRecord] follow, so every jump in a machine's sequence numbers is explained by a gap.

@@ -29,6 +29,9 @@ internal class InspectorTransport(
     /** Sequence number of the last record sent per machine in the current connection */
     private val lastSent = HashMap<String, Long>()
 
+    /** Handshakes in a row the viewer did not answer in time */
+    private var handshakeTimeouts = 0
+
     private sealed interface Outcome {
         /** Try again later */
         data object Retry : Outcome
@@ -74,6 +77,7 @@ internal class InspectorTransport(
                 }
                 if (outcome == Outcome.Closed) break
                 if (!state.isClosed) waitBeforeRetry(delay)
+                delay = minOf(delay * 2, config.maxReconnectDelay) // reset when the viewer accepts the stream
             }
         } finally {
             onStatus(if (refused) InspectorStatus.REFUSED else InspectorStatus.CLOSED)
@@ -83,10 +87,18 @@ internal class InspectorTransport(
     private suspend fun session(connection: InspectorConnection, onAccepted: () -> Unit): Outcome {
         connection.send(LiveProtocol.encodeFrame(listOf(hello)))
         val answer = withTimeoutOrNull(config.handshakeTimeout) { HandshakeAnswer(connection.receive()) }
-            ?: return refuse(
-                "viewer at $endpoint did not answer the handshake in ${config.handshakeTimeout}. It is probably an " +
-                        "old version of the KStateMachine plugin without live tracing; update the plugin."
+        if (answer == null) {
+            // usually a busy viewer (IDE startup, GC pause, slow adb link), so try again a few times
+            if (++handshakeTimeouts < MAX_HANDSHAKE_TIMEOUTS) {
+                logOnce("viewer at $endpoint did not answer the handshake in ${config.handshakeTimeout}, will retry")
+                return Outcome.Retry
+            }
+            return refuse(
+                "viewer at $endpoint did not answer the handshake $MAX_HANDSHAKE_TIMEOUTS times. It is probably " +
+                        "not the KStateMachine plugin, or an old version of it without live tracing; update the plugin."
             )
+        }
+        handshakeTimeouts = 0
         val text = answer.text ?: run {
             // for example the IDE is shutting down, not a version problem
             logOnce("viewer at $endpoint closed the connection during the handshake, will retry")
@@ -208,6 +220,7 @@ internal class InspectorTransport(
 
     private companion object {
         const val MAX_BATCH = 500
+        const val MAX_HANDSHAKE_TIMEOUTS = 3
         const val STOP_HINT = "Live tracing is off until the app restarts."
         val IDLE_CHECK_INTERVAL = 1.seconds
     }

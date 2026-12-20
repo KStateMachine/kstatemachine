@@ -109,6 +109,8 @@ class InspectorWebSocketTest : FreeSpec({
                 val inspector = KStateMachineInspector {
                     this.port = port
                     handshakeTimeout = 300.milliseconds
+                    reconnectDelay = 10.milliseconds
+                    maxReconnectDelay = 20.milliseconds
                     logger = { logs += it }
                 }
                 awaitUntil { inspector.status != InspectorStatus.CONNECTING }
@@ -133,7 +135,7 @@ class InspectorWebSocketTest : FreeSpec({
             logs.last() shouldContain "update the app library"
         }
 
-        "silent old server" {
+        "server that never answers" {
             val (status, logs) = statusWith { null }
             status shouldBe InspectorStatus.REFUSED
             logs.last() shouldContain "update the plugin"

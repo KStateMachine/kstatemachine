@@ -29,39 +29,27 @@ import kotlin.time.TimeSource
  * Call [map] on the machine's thread (from [Tracer.onTrace]): it captures `toString()` of user objects immediately.
  * `toString()` failures are written as a placeholder text instead of failing the conversion.
  *
- * Each distinct machine gets an id from [machineIdFactory], by default `<name>#<n>` (or `machine#<n>` for unnamed),
- * unique within this mapper. The mapper keeps machines it has seen until they are destroyed.
+ * The mapper has no state: it keeps no machines and may be shared by tracers of any machines and threads. The machine
+ * id written to records is given by the caller (see [TraceRecordTracer]).
  *
  * Active state lists ([TransitionCompleteRecord.active], [SnapshotRecord.active]) contain all active states of the
  * machine, same as [ru.nsk.kstatemachine.state.activeStates]: a composed machine is listed, its own states are not.
  *
  * @param maxStringLength longer `toString()` results are truncated
  * @param origin timestamps are microseconds since this mark
- * @param machineIdFactory creates the id of a machine the first time the mapper sees it. Pass a shared factory to keep
- * ids unique across several mappers.
  */
 @ExperimentalKStateMachineApi
 class TraceRecordMapper(
     private val maxStringLength: Int = DEFAULT_MAX_STRING_LENGTH,
     private val origin: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow(),
-    private val machineIdFactory: ((StateMachine) -> String)? = null,
 ) {
-    private val machineIds = mutableMapOf<StateMachine, String>()
-    private var machineCounter = 0
-
-    /** Machines this mapper has seen and that are not destroyed yet, with their ids */
-    val knownMachines: Map<StateMachine, String> get() = machineIds.toMap()
-
-    fun machineId(machine: StateMachine): String = machineIds.getOrPut(machine) {
-        machineIdFactory?.invoke(machine) ?: "${machine.name ?: "machine"}#${++machineCounter}"
-    }
-
     /** Microseconds since [origin] */
     fun timestamp(mark: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow()): Long =
         (mark - origin).inWholeMicroseconds
 
-    fun map(event: TraceEvent): TraceRecord {
-        val m = machineId(event.machine)
+    /** Converts [event] to a record of the machine with id [machineId] */
+    fun map(event: TraceEvent, machineId: String): TraceRecord {
+        val m = machineId
         val seq = event.seq
         val ts = timestamp(event.time)
         return when (event) {
@@ -72,7 +60,7 @@ class TraceRecordMapper(
                 root = event.structure.root.toRecord(),
             )
             is TraceEvent.Stopped -> StoppedRecord(m, seq, ts)
-            is TraceEvent.Destroyed -> DestroyedRecord(m, seq, ts).also { machineIds.remove(event.machine) }
+            is TraceEvent.Destroyed -> DestroyedRecord(m, seq, ts)
             is TraceEvent.FatalError -> FatalErrorRecord(m, seq, ts, event.exception.toString().safeTruncate())
             is TraceEvent.TransitionTriggered -> TransitionTriggeredRecord(
                 m, seq, ts,
@@ -108,12 +96,12 @@ class TraceRecordMapper(
     }
 
     /**
-     * Current active states of [machine] (see [TransitionCompleteRecord.active]). Call on the machine's thread.
-     * [seq] should be the seq of the last record of this machine, so readers see no gap.
+     * Current active states of [machine] with id [machineId] (see [TransitionCompleteRecord.active]). Call on the
+     * machine's thread. [seq] should be the seq of the last record of this machine, so readers see no gap.
      */
-    fun snapshot(machine: StateMachine, seq: Long): SnapshotRecord =
+    fun snapshot(machine: StateMachine, machineId: String, seq: Long): SnapshotRecord =
         SnapshotRecord(
-            machineId(machine), seq, timestamp(), machine.activeStates().map { it.traceId },
+            machineId, seq, timestamp(), machine.activeStates().map { it.traceId },
             stopped = !machine.isRunning && !machine.isDestroyed,
         )
 

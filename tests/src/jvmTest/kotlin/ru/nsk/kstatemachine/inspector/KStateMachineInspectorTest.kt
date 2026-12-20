@@ -190,6 +190,23 @@ class KStateMachineInspectorTest : FreeSpec({
         inspector.close()
     }
 
+    "a tracer used by another machine fails only for that machine" {
+        val viewer = FakeViewer()
+        val inspector = KStateMachineInspector(viewer, testConfig())
+        val tracer = inspector.tracer()
+        val first = toggleMachine(tracer, "first")
+        val second = toggleMachine(tracer, "second") // tracing of the second machine is turned off
+        awaitUntil { viewer.knowsStateOf(1) }
+        second.processEvent(SwitchEvent)
+        first.processEvent(SwitchEvent)
+
+        awaitUntil { viewer.records.lastOrNull() is TransitionCompleteRecord }
+        viewer.records.filterIsInstance<MachineRecord>().map { it.m }.toSet() shouldBe setOf("first#1")
+        viewer.records.filterIsInstance<DetachedRecord>().shouldBeEmpty()
+        inspector.knownMachineIds shouldBe setOf("first#1")
+        inspector.close()
+    }
+
     "destroyed machines are forgotten" {
         val viewer = FakeViewer()
         val inspector = KStateMachineInspector(viewer, testConfig())
@@ -266,7 +283,7 @@ class KStateMachineInspectorTest : FreeSpec({
     }
 
     "handshake failures stop the inspector with one clear message" - {
-        suspend fun refusedBy(answer: (HelloRecord) -> TraceRecord?): List<String> {
+        suspend fun refusedBy(attempts: Int = 1, answer: (HelloRecord) -> TraceRecord?): List<String> {
             val logs = syncLogs()
             val viewer = FakeViewer(answer)
             val inspector = KStateMachineInspector(viewer, testConfig(logs))
@@ -274,7 +291,7 @@ class KStateMachineInspectorTest : FreeSpec({
             awaitUntil { inspector.status == InspectorStatus.REFUSED }
             machine.processEvent(SwitchEvent) // the machine is not affected
             delay(50)
-            viewer.connectAttempts.get() shouldBe 1 // never tries again
+            viewer.connectAttempts.get() shouldBe attempts // never tries again
             viewer.records.shouldBeEmpty()
             inspector.knownMachineIds.shouldBeEmpty()
             return logs.toList()
@@ -286,8 +303,10 @@ class KStateMachineInspectorTest : FreeSpec({
             logs.single() shouldContain "update the app library"
         }
 
-        "no answer, like an old plugin" {
-            refusedBy { null }.single() shouldContain "update the plugin"
+        "no answer three times in a row" {
+            val logs = refusedBy(attempts = 3) { null }
+            logs.first() shouldContain "will retry"
+            logs.last() shouldContain "update the plugin"
         }
 
         "welcome from a viewer that reads only a newer major version" {
@@ -298,6 +317,44 @@ class KStateMachineInspectorTest : FreeSpec({
         "unexpected answer" {
             refusedBy { StoppedRecord("x", 0, 0) }.single() shouldContain "unexpected"
         }
+    }
+
+    "a viewer that does not answer the handshake in time is retried" {
+        val logs = syncLogs()
+        var hellos = 0
+        val viewer = FakeViewer { if (hellos++ == 0) null else WelcomeRecord(TRACE_FORMAT_VERSION) } // a busy IDE
+        val inspector = KStateMachineInspector(viewer, testConfig(logs))
+        awaitUntil { inspector.status == InspectorStatus.CONNECTED }
+        viewer.connectAttempts.get() shouldBe 2
+        logs.first() shouldContain "did not answer the handshake"
+        logs.first() shouldContain "will retry"
+        inspector.close()
+    }
+
+    "a destroyed machine is reported also when the viewer cannot keep up" {
+        val viewer = FakeViewer()
+        val inspector = KStateMachineInspector(viewer, testConfig(bufferSize = 5))
+        val destroyed = toggleMachine(inspector.tracer(), "destroyed")
+        val busy = toggleMachine(inspector.tracer(), "busy")
+        awaitUntil { viewer.knowsStateOf(2) }
+
+        val gate = CompletableDeferred<Unit>()
+        viewer.sendGate = gate
+        busy.processEvent(SwitchEvent) // the transport takes these and blocks on sending
+        delay(100)
+        destroyed.processEvent(SwitchEvent)
+        destroyed.destroy()
+        repeat(10) { busy.processEvent(SwitchEvent) } // overflows the buffer
+        (inspector.overflowCount > 0) shouldBe true
+        viewer.sendGate = null
+        gate.complete(Unit)
+
+        awaitUntil { viewer.records.any { it is DestroyedRecord } }
+        delay(200) // everything waiting is sent
+        viewer.records.checkSequenceIntegrity()
+        viewer.records.filterIsInstance<DestroyedRecord>().single().m shouldBe "destroyed#1"
+        inspector.knownMachineIds shouldBe setOf("busy#2")
+        inspector.close()
     }
 
     "a viewer of a newer minor version is accepted" {

@@ -50,9 +50,10 @@ inspector.close()
 `closeAndWait()` instead, so the viewer is told that the machines are gone; the inspector's threads do not keep the
 process alive.
 
-There is no global setup: you own the inspector instance and decide which machines use it. Use a separate
-`tracer()` for each machine; one tracer may be shared only by machines running on the same thread. Composed (nested)
-machines are traced separately, give them a tracer too if you want to see them.
+There is no global setup: you own the inspector instance and decide which machines use it. A tracer traces one
+machine: call `tracer()` for each machine. Composed (nested) machines are traced separately, give them their own
+tracer too if you want to see them. A tracer used by a second machine fails for that machine only: the library turns
+tracing off for it and logs the reason.
 
 If your debug and release builds share code, keep the inspector behind your own small interface in the debug source
 set, so release builds do not reference it.
@@ -66,7 +67,7 @@ set, so release builds do not reference it.
 | `port`              | `7381`                   | Where the viewer listens                                                             |
 | `bufferSize`        | `10000`                  | How many records may wait for sending, see [Guarantees](#guarantees)                  |
 | `maxStringLength`   | `1024`                   | Longer `toString()` results of events, arguments and data are truncated              |
-| `handshakeTimeout`  | 5 seconds                | How long to wait for the viewer to answer                                            |
+| `handshakeTimeout`  | 5 seconds                | How long to wait for the viewer to answer, retried up to 3 times in a row            |
 | `reconnectDelay`, `maxReconnectDelay` | 1 and 30 seconds | Delay before connecting again, doubled on every failure                     |
 | `logger`            | `println`                | Receives the inspector's messages: connection state and version problems             |
 
@@ -107,7 +108,7 @@ Also make sure that the debug build can open the connection:
   every machine, and then live records.
 * **Machines are never slowed down.** If the viewer cannot keep up and more than `bufferSize` records wait, the
   waiting records are dropped and the viewer resynchronizes from the current state. The viewer sees exactly where
-  records are missing.
+  records are missing. Records that end a machine's trace (destroyed, detached) are never dropped.
 * **No leaks.** The inspector does not keep machines in memory. Destroyed machines and machines the app no longer
   references are forgotten, and the viewer is told so.
 * `close()` does not block: the viewer is told in the background that the machines are detached.
@@ -119,7 +120,7 @@ one clear message, stops sending (`inspector.status` is `REFUSED`), and the app 
 
 | Message                                     | What to do                                                                 |
 |---------------------------------------------|----------------------------------------------------------------------------|
-| `... did not answer the handshake ...`      | The viewer is probably an old plugin version without live tracing. Update the plugin. |
+| `... did not answer the handshake 3 times ...` | Something other than the plugin listens on `host`/`port`, or an old plugin version without live tracing. Check the port, update the plugin. A single timeout (`... will retry`) is usually a busy IDE and is retried. |
 | `... rejected this app ... It reads trace format 2.x, the app writes 1.0 ...` | The plugin is newer than the library in the app. Update the library, or follow the hint in the message. |
 | `... cannot read this trace: Trace format ... is not supported ... Update ...` | The plugin and the library use different major format versions. The message names the side to update. |
 | `... is not reachable ..., will retry`      | The viewer is not running, the plugin is an old version without the live view, or `host`/`port` are wrong (see [Android](#android)). The inspector keeps trying. |

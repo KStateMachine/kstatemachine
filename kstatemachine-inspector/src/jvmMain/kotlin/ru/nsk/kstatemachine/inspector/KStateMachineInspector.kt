@@ -71,6 +71,7 @@ class KStateMachineInspector @VisibleForTesting constructor(
 
     private val origin = TimeSource.Monotonic.markNow()
     private val machineCounter = AtomicInteger()
+    private val mapper = TraceRecordMapper(config.maxStringLength, origin) // stateless, shared by all tracers
     private val state = InspectorState(config.bufferSize) { (TimeSource.Monotonic.markNow() - origin).inWholeMicroseconds }
     private val connector = connector ?: WebSocketConnector(config.host, config.port)
     private val scope = CoroutineScope(
@@ -98,8 +99,9 @@ class KStateMachineInspector @VisibleForTesting constructor(
     }
 
     /**
-     * Creates a tracer for a machine. Use a separate tracer for each machine; one tracer may be shared only by
-     * machines running on the same thread (for example a machine and machines composed into it).
+     * Creates a tracer for one machine. Use a separate tracer for each machine, including composed (nested) machines.
+     * A tracer used by another machine fails for that machine only (the machine turns tracing off and logs the
+     * reason).
      */
     fun tracer(): Tracer = InspectorTracer()
 
@@ -135,7 +137,8 @@ class KStateMachineInspector @VisibleForTesting constructor(
     private inner class InspectorTracer : Tracer {
         private var currentMachine: StateMachine? = null
         private val recordTracer = TraceRecordTracer(
-            TraceRecordMapper(config.maxStringLength, origin) { "${it.name ?: "machine"}#${machineCounter.incrementAndGet()}" }
+            mapper,
+            machineIdFactory = { "${it.name ?: "machine"}#${machineCounter.incrementAndGet()}" },
         ) { record -> state.onRecord(currentMachine, record) }
 
         override fun onTrace(event: TraceEvent) {

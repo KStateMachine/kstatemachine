@@ -132,49 +132,81 @@ class JsonLinesTraceWriterTest : FreeSpec({
                 machine.isRunning shouldBe true
             }
 
+            "a writer used by another machine fails only for that machine" {
+                val lines = mutableListOf<String>()
+                val writer = JsonLinesTraceWriter { lines += it }
+                val first = createTestStateMachine(
+                    coroutineStarterType,
+                    name = "first",
+                    creationArguments = buildCreationArguments { tracer = writer },
+                ) {
+                    val b = state("b")
+                    initialState("a") { transition<SwitchEvent> { targetState = b } }
+                }
+                val second = createTestStateMachine(
+                    coroutineStarterType,
+                    name = "second",
+                    creationArguments = buildCreationArguments { tracer = writer },
+                ) {
+                    val b = state("b")
+                    initialState("a") { transition<SwitchEvent> { targetState = b } }
+                }
+                second.processEvent(SwitchEvent) // tracing of the second machine is off, it works normally
+                first.processEvent(SwitchEvent)
+
+                val records = lines.decodeAll()
+                records.filterIsInstance<MachineRecord>().map { it.m }.toSet() shouldBe setOf("first#1")
+                records.filterIsInstance<DetachedRecord>().shouldBeEmpty()
+                records.last().shouldBeInstanceOf<TransitionCompleteRecord>().active shouldContainExactly
+                        listOf("first/b")
+                second.activeStates().map { it.name } shouldContainExactly listOf("b")
+            }
+
             "snapshot tells whether the machine is stopped" {
                 val mapper = TraceRecordMapper()
                 val machine = createTestStateMachine(coroutineStarterType, name = "m") { initialState("a") }
-                mapper.snapshot(machine, seq = 0).stopped shouldBe false
+                mapper.snapshot(machine, "m#1", seq = 0).stopped shouldBe false
                 machine.stop()
-                mapper.snapshot(machine, seq = 0).stopped shouldBe true
-                mapper.snapshot(machine, seq = 0).active.shouldBeEmpty()
+                mapper.snapshot(machine, "m#1", seq = 0).stopped shouldBe true
+                mapper.snapshot(machine, "m#1", seq = 0).active.shouldBeEmpty()
             }
 
-            "a shared writer gives composed machines distinct ids, contiguous seq and own active lists" {
-                val lines = mutableListOf<String>()
-                val mapper = TraceRecordMapper()
-                val writer = JsonLinesTraceWriter(mapper = mapper) { lines += it }
+            "a composed machine has its own writer, its trace is linked to the parent by ids" {
+                val parentLines = mutableListOf<String>()
+                val childLines = mutableListOf<String>()
                 val child = createTestStateMachine(
                     coroutineStarterType,
                     name = "child",
                     start = false,
-                    creationArguments = buildCreationArguments { tracer = writer },
+                    creationArguments = buildCreationArguments { tracer = JsonLinesTraceWriter { childLines += it } },
                 ) {
                     val inner2 = state("inner2")
                     initialState("inner") { transition<SwitchEvent> { targetState = inner2 } }
                 }
-                val parent = createTestStateMachine(
+                createTestStateMachine(
                     coroutineStarterType,
                     name = "parent",
-                    creationArguments = buildCreationArguments { tracer = writer },
+                    creationArguments = buildCreationArguments { tracer = JsonLinesTraceWriter { parentLines += it } },
                 ) { addInitialState(child) }
                 child.processEvent(SwitchEvent) // a composed machine processes its own events
 
-                val records = lines.decodeAll().filterIsInstance<MachineRecord>()
-                records.map { it.m }.toSet() shouldBe setOf("parent#1", "child#2")
-                records.filterIsInstance<StateEnteredRecord>().count { it.state == "parent/child/inner2" } shouldBe 1
-                records.groupBy { it.m }.forEach { (_, perMachine) ->
-                    perMachine.map { it.seq } shouldContainExactly perMachine.indices.map { it.toLong() }
+                val parentRecords = parentLines.decodeAll().filterIsInstance<MachineRecord>()
+                val childRecords = childLines.decodeAll().filterIsInstance<MachineRecord>()
+                parentRecords.map { it.m }.toSet() shouldBe setOf("parent#1")
+                childRecords.map { it.m }.toSet() shouldBe setOf("child#1")
+                listOf(parentRecords, childRecords).forEach { records ->
+                    records.map { it.seq } shouldContainExactly records.indices.map { it.toLong() }
                 }
-                val complete = records.filterIsInstance<TransitionCompleteRecord>().last()
-                complete.m shouldBe "child#2"
-                complete.active shouldContainExactly listOf("parent/child/inner2")
+                // the root of the child's structure is the leaf node of the composed machine in the parent's
+                val parentRoot = parentRecords.filterIsInstance<StartedRecord>().single().root
+                val childRoot = childRecords.filterIsInstance<StartedRecord>().single().root
+                parentRoot.children.single().id shouldBe childRoot.id
+                childRoot.id shouldBe "parent/child"
                 // active lists of the parent list the composed machine, but not its states
-                records.filterIsInstance<TransitionCompleteRecord>().first { it.m == "parent#1" }
-                    .active shouldContainExactly listOf("parent/child")
-                mapper.snapshot(parent, seq = 0).active shouldContainExactly listOf("parent/child")
-                mapper.snapshot(child, seq = 0).active shouldContainExactly listOf("parent/child/inner2")
+                parentRecords.filterIsInstance<TransitionCompleteRecord>().last().active shouldContainExactly
+                        listOf("parent/child")
+                childRecords.filterIsInstance<TransitionCompleteRecord>().last().active shouldContainExactly
+                        listOf("parent/child/inner2")
             }
         }
     }

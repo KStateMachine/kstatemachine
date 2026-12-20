@@ -45,7 +45,10 @@ class InspectorConfig internal constructor() {
     /** Longer `toString()` results of events, arguments and data are truncated */
     var maxStringLength: Int = TraceRecordMapper.DEFAULT_MAX_STRING_LENGTH
 
-    /** How long to wait for the viewer to answer the handshake */
+    /**
+     * How long to wait for the viewer to answer the handshake. A viewer that does not answer is retried; after
+     * several timeouts in a row the inspector gives up, see [InspectorStatus.REFUSED].
+     */
     var handshakeTimeout: Duration = 5.seconds
 
     /** First delay before connecting again, doubled on every failure up to [maxReconnectDelay] */

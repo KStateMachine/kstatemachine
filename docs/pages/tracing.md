@@ -165,6 +165,11 @@ id of the transition they happened in, so a reader can show a whole transition a
 `maxStringLength`, 1024 characters by default); a `toString()` that throws is written as a placeholder, it does not
 stop the trace.
 
+A writer traces one machine: create a writer (and a file) for each machine you want to trace, including composed
+machines. A writer that gets events of a second machine fails for that machine only: the library turns tracing off
+for it and logs the reason, the first machine keeps being traced. The trace of a composed machine is linked to its
+parent's trace by ids: the root id in its `started` record is the id of its node in the parent's structure.
+
 ### Format version
 
 The format has its own `major.minor` version, independent of the library version:

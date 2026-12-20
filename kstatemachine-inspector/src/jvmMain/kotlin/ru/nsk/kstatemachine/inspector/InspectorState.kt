@@ -39,6 +39,9 @@ internal sealed interface OutItem {
  * - the bounded queue of items waiting for sending, filled only while a viewer is connected.
  *
  * Machines are referenced weakly, a machine the app does not use anymore is evicted (see [pollReleased]).
+ *
+ * Detach and destroy records end a machine's stream, they are never dropped and do not count against the buffer.
+ * A destroyed machine stays in the cache until its destroy record is sent, so a resync can still lead up to it.
  */
 internal class InspectorState(private val bufferSize: Int, private val timestamp: () -> Long) {
     private class MachineRef(machine: StateMachine, val id: String, queue: ReferenceQueue<StateMachine>) :
@@ -49,6 +52,9 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
         val active = LinkedHashSet<String>()
         var lastSeq = -1L
         var stopped = false
+
+        /** Destroyed, its destroy record waits for sending */
+        var destroyed = false
     }
 
     private val lock = Any()
@@ -86,7 +92,7 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
             is MachineRecord -> machine?.let { updateCache(it, record) }
             else -> Unit
         }
-        if (isLive) enqueue(OutItem.Record(record), counted = record !is DetachedRecord)
+        if (isLive) enqueue(OutItem.Record(record))
     }
 
     private fun updateCache(machine: StateMachine, record: MachineRecord) {
@@ -109,35 +115,40 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
                 entry.active.replaceWith(record.active)
                 entry.stopped = record.stopped
             }
-            is DestroyedRecord -> entries.remove(record.m)
+            is DestroyedRecord -> if (isLive) entry.destroyed = true else entries.remove(record.m)
             else -> Unit
         }
     }
 
-    private fun enqueue(item: OutItem, counted: Boolean) {
+    private fun enqueue(item: OutItem) {
         queue.addLast(item)
-        if (counted && ++queuedRecords > bufferSize) overflow()
+        if (!item.isKept() && ++queuedRecords > bufferSize) overflow()
         wakeUp.trySend(Unit)
     }
 
+    /** A record that ends a machine's stream: never dropped and not counted against [bufferSize] */
+    private fun OutItem.isKept() = this is OutItem.Record && (record is DetachedRecord || record is DestroyedRecord)
+
     /**
      * The viewer is slower than the machines: drop what waits and resynchronize every machine from the cache, which
-     * already includes the dropped records. Pending detach records are kept, they are never dropped.
+     * already includes the dropped records. Pending detach and destroy records are kept after the resync items.
      */
     private fun overflow() {
         overflowCount++
-        val detached = queue.filter { it is OutItem.Record && it.record is DetachedRecord }
+        val kept = queue.filter { it.isKept() }
         queue.clear()
         queuedRecords = 0
         queueResyncAll(GapReason.BUFFER_OVERFLOW)
-        queue.addAll(detached)
+        queue.addAll(kept)
     }
 
     private fun queueResyncAll(reason: String) {
         val ts = timestamp()
         for ((id, entry) in entries) {
             val started = entry.started ?: continue
-            queue.addLast(OutItem.Resync(id, started, entry.lastSeq, ts, entry.active.toList(), entry.stopped, reason))
+            // a destroyed machine is brought up to its destroy record, which follows
+            val toSeq = if (entry.destroyed) entry.lastSeq - 1 else entry.lastSeq
+            queue.addLast(OutItem.Resync(id, started, toSeq, ts, entry.active.toList(), entry.stopped, reason))
         }
     }
 
@@ -163,13 +174,18 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
         isLive = false
         queue.clear()
         queuedRecords = 0
+        entries.values.removeAll { it.destroyed } // the next viewer does not need them
     }
 
     fun takeBatch(max: Int): List<OutItem> = synchronized(lock) {
         val batch = ArrayList<OutItem>(minOf(max, queue.size))
         while (batch.size < max) {
             val item = queue.removeFirstOrNull() ?: break
-            if (item is OutItem.Record && item.record !is DetachedRecord) queuedRecords--
+            if (item.isKept()) {
+                if (item is OutItem.Record && item.record is DestroyedRecord) entries.remove(item.record.m)
+            } else if (item is OutItem.Record) {
+                queuedRecords--
+            }
             batch += item
         }
         batch
@@ -180,7 +196,11 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
     /** Stops accepting records. While live, every known machine gets a final detach record. */
     fun close(): Unit = synchronized(lock) {
         if (isClosed) return
-        if (isLive) entries.keys.forEach { enqueue(OutItem.Record(DetachedRecord(it, DetachReason.CLOSED)), false) }
+        if (isLive) {
+            entries.filterValues { !it.destroyed }.keys.forEach {
+                enqueue(OutItem.Record(DetachedRecord(it, DetachReason.CLOSED)))
+            }
+        }
         entries.clear()
         isClosed = true
         wakeUp.trySend(Unit)
@@ -191,16 +211,18 @@ internal class InspectorState(private val bufferSize: Int, private val timestamp
         while (true) {
             val ref = releasedQueue.poll() as? MachineRef ?: return
             synchronized(lock) {
-                if (entries[ref.id]?.ref === ref) {
+                val entry = entries[ref.id]
+                // a destroyed machine is removed when its destroy record is sent
+                if (entry?.ref === ref && !entry.destroyed) {
                     entries.remove(ref.id)
-                    if (isLive) enqueue(OutItem.Record(DetachedRecord(ref.id, DetachReason.MACHINE_RELEASED)), false)
+                    if (isLive) enqueue(OutItem.Record(DetachedRecord(ref.id, DetachReason.MACHINE_RELEASED)))
                 }
             }
         }
     }
 
-    /** Ids of machines in the cache, for tests and diagnostics */
-    fun knownMachineIds(): Set<String> = synchronized(lock) { entries.keys.toSet() }
+    /** Ids of machines in the cache that are not destroyed, for tests and diagnostics */
+    fun knownMachineIds(): Set<String> = synchronized(lock) { entries.filterValues { !it.destroyed }.keys }
 
     private fun LinkedHashSet<String>.replaceWith(items: List<String>) {
         clear()

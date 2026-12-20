@@ -22,11 +22,14 @@ import ru.nsk.kstatemachine.trace.format.*
  * val tracer = JsonLinesTraceWriter(appName = "MyApp") { file.appendLine(it); file.flush() }
  * ```
  * A record that cannot be converted is skipped and replaced by a [GapRecord] followed by a [SnapshotRecord], so
- * readers can resynchronize. If the machine disables the tracer, a [DetachedRecord] is written for each machine
- * (when [writeLine] still works).
+ * readers can resynchronize. If the machine disables the writer, a [DetachedRecord] is written (when [writeLine]
+ * still works), and the writer writes nothing more.
  *
- * One writer may be shared by several machines, they get distinct ids. To trace a composed (nested) machine, set the
- * writer on that machine as well: each machine reports only to its own tracer.
+ * A writer traces one machine: create a writer for each machine, including composed (nested) machines, which report
+ * only to their own tracer. If another machine uses the writer, the writer fails for that machine only (the machine
+ * turns tracing off and logs the reason), the trace of the first machine is not affected.
+ *
+ * @param mapper converts events to records, it may be shared
  */
 @ExperimentalKStateMachineApi
 class JsonLinesTraceWriter(
