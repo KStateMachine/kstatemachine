@@ -29,18 +29,22 @@ import kotlin.time.TimeSource
  * Call [map] on the machine's thread (from [Tracer.onTrace]): it captures `toString()` of user objects immediately.
  * `toString()` failures are written as a placeholder text instead of failing the conversion.
  *
- * Each distinct machine gets an id `<name>#<n>` (or `machine#<n>` for unnamed), unique within this mapper.
+ * Each distinct machine gets an id from [machineIdFactory], by default `<name>#<n>` (or `machine#<n>` for unnamed),
+ * unique within this mapper. The mapper keeps machines it has seen until they are destroyed.
  *
  * Active state lists ([TransitionCompleteRecord.active], [SnapshotRecord.active]) contain all active states of the
  * machine, same as [ru.nsk.kstatemachine.state.activeStates]: a composed machine is listed, its own states are not.
  *
  * @param maxStringLength longer `toString()` results are truncated
  * @param origin timestamps are microseconds since this mark
+ * @param machineIdFactory creates the id of a machine the first time the mapper sees it. Pass a shared factory to keep
+ * ids unique across several mappers.
  */
 @ExperimentalKStateMachineApi
 class TraceRecordMapper(
     private val maxStringLength: Int = DEFAULT_MAX_STRING_LENGTH,
     private val origin: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow(),
+    private val machineIdFactory: ((StateMachine) -> String)? = null,
 ) {
     private val machineIds = mutableMapOf<StateMachine, String>()
     private var machineCounter = 0
@@ -49,7 +53,7 @@ class TraceRecordMapper(
     val knownMachines: Map<StateMachine, String> get() = machineIds.toMap()
 
     fun machineId(machine: StateMachine): String = machineIds.getOrPut(machine) {
-        "${machine.name ?: "machine"}#${++machineCounter}"
+        machineIdFactory?.invoke(machine) ?: "${machine.name ?: "machine"}#${++machineCounter}"
     }
 
     /** Microseconds since [origin] */

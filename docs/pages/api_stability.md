@@ -30,7 +30,7 @@ Before `1.0.0` (the `0.x` line) minor releases may still contain breaking change
 ## What is covered
 
 The **stable public API** of the published artifacts: `kstatemachine`, `kstatemachine-coroutines`,
-`kstatemachine-serialization` and `kstatemachine-trace-format`. Binary (JVM) compatibility is kept across all `1.x` releases. Source compatibility
+`kstatemachine-serialization`, `kstatemachine-trace-format` and `kstatemachine-inspector`. Binary (JVM) compatibility is kept across all `1.x` releases. Source compatibility
 is kept too, with one planned exception: a deprecation that has been at `WARNING` for at least one minor release
 may be raised to `ERROR` (see [Deprecation cycle](#deprecation-cycle)). This is the same model the Kotlin standard
 library uses.

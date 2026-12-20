@@ -134,6 +134,7 @@ public final class ru/nsk/kstatemachine/trace/format/DestroyedRecord$Companion {
 public final class ru/nsk/kstatemachine/trace/format/DetachReason {
 	public static final field CLOSED Ljava/lang/String;
 	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/DetachReason;
+	public static final field MACHINE_RELEASED Ljava/lang/String;
 	public static final field TRACER_FAILED Ljava/lang/String;
 }
 
@@ -434,6 +435,7 @@ public final class ru/nsk/kstatemachine/trace/format/GapReason {
 	public static final field BUFFER_OVERFLOW Ljava/lang/String;
 	public static final field CONVERSION_FAILED Ljava/lang/String;
 	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/GapReason;
+	public static final field NOT_CONNECTED Ljava/lang/String;
 }
 
 public final class ru/nsk/kstatemachine/trace/format/GapRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
@@ -537,6 +539,14 @@ public final synthetic class ru/nsk/kstatemachine/trace/format/HelloRecord$$seri
 
 public final class ru/nsk/kstatemachine/trace/format/HelloRecord$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ru/nsk/kstatemachine/trace/format/LiveProtocol {
+	public static final field DEFAULT_PORT I
+	public static final field INSTANCE Lru/nsk/kstatemachine/trace/format/LiveProtocol;
+	public static final field PATH Ljava/lang/String;
+	public final fun decodeFrame (Ljava/lang/String;)Ljava/util/List;
+	public final fun encodeFrame (Ljava/util/List;)Ljava/lang/String;
 }
 
 public abstract interface class ru/nsk/kstatemachine/trace/format/MachineRecord {

@@ -283,7 +283,7 @@ data class GapRecord(
     val m: String,
     val fromSeq: Long,
     val toSeq: Long,
-    /** `BUFFER_OVERFLOW`, `CONVERSION_FAILED` or a value added later */
+    /** One of [GapReason] values, or a value added later */
     val reason: String,
 ) : TraceRecord()
 
@@ -293,7 +293,7 @@ data class GapRecord(
 @SerialName("detached")
 data class DetachedRecord(
     val m: String,
-    /** `TRACER_FAILED`, `CLOSED` or a value added later */
+    /** One of [DetachReason] values, or a value added later */
     val reason: String,
     val message: String? = null,
 ) : TraceRecord()
@@ -346,6 +346,9 @@ object GapReason {
 
     /** A writer could not convert an event to a record */
     const val CONVERSION_FAILED = "CONVERSION_FAILED"
+
+    /** A live stream was not connected when the records were produced, see [LiveProtocol] */
+    const val NOT_CONNECTED = "NOT_CONNECTED"
 }
 
 /** Known values of [DetachedRecord.reason]. Readers must accept other values too. */
@@ -356,4 +359,7 @@ object DetachReason {
 
     /** The writer or transport was closed */
     const val CLOSED = "CLOSED"
+
+    /** The app does not reference the machine anymore (it was garbage collected without being destroyed) */
+    const val MACHINE_RELEASED = "MACHINE_RELEASED"
 }

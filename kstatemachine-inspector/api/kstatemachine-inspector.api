@@ -1,0 +1,39 @@
+public final class ru/nsk/kstatemachine/inspector/InspectorConfig {
+	public final fun getAppName ()Ljava/lang/String;
+	public final fun getBufferSize ()I
+	public final fun getHandshakeTimeout-UwyO8pc ()J
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getLogger ()Lkotlin/jvm/functions/Function1;
+	public final fun getMaxReconnectDelay-UwyO8pc ()J
+	public final fun getMaxStringLength ()I
+	public final fun getPort ()I
+	public final fun getReconnectDelay-UwyO8pc ()J
+	public final fun setAppName (Ljava/lang/String;)V
+	public final fun setBufferSize (I)V
+	public final fun setHandshakeTimeout-LRDsOJo (J)V
+	public final fun setHost (Ljava/lang/String;)V
+	public final fun setLogger (Lkotlin/jvm/functions/Function1;)V
+	public final fun setMaxReconnectDelay-LRDsOJo (J)V
+	public final fun setMaxStringLength (I)V
+	public final fun setPort (I)V
+	public final fun setReconnectDelay-LRDsOJo (J)V
+}
+
+public final class ru/nsk/kstatemachine/inspector/InspectorStatus : java/lang/Enum {
+	public static final field CLOSED Lru/nsk/kstatemachine/inspector/InspectorStatus;
+	public static final field CONNECTED Lru/nsk/kstatemachine/inspector/InspectorStatus;
+	public static final field CONNECTING Lru/nsk/kstatemachine/inspector/InspectorStatus;
+	public static final field REFUSED Lru/nsk/kstatemachine/inspector/InspectorStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/nsk/kstatemachine/inspector/InspectorStatus;
+	public static fun values ()[Lru/nsk/kstatemachine/inspector/InspectorStatus;
+}
+
+public final class ru/nsk/kstatemachine/inspector/KStateMachineInspector : java/lang/AutoCloseable {
+	public fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getStatus ()Lru/nsk/kstatemachine/inspector/InspectorStatus;
+	public final fun tracer ()Lru/nsk/kstatemachine/trace/Tracer;
+}
+

@@ -5,6 +5,8 @@
  * All rights reserved.
  */
 
+@file:OptIn(ExperimentalKStateMachineApi::class)
+
 package ru.nsk.kstatemachine.trace
 
 import ru.nsk.kstatemachine.annotation.ExperimentalKStateMachineApi
@@ -57,6 +59,7 @@ internal class TracerGuard(private val tracer: Tracer, private val owner: StateM
  * tracer, never to the tracer of the machine it is composed into.
  * Does nothing (and allocates nothing) without an enabled tracer. If building the event fails, the tracer is disabled.
  */
+@OptIn(ExperimentalKStateMachineApi::class)
 internal suspend inline fun IState.trace(build: TraceEventBuilder) {
     val machine = machineOrNull() as? StateMachineImpl ?: return
     val guard = machine.tracerGuard?.takeIf { it.isEnabled } ?: return

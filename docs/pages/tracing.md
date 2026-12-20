@@ -176,3 +176,8 @@ The format has its own `major.minor` version, independent of the library version
 
 Readers decode lines with `TraceJsonLines.decode(line)`, which never throws: it returns a record, an unknown record
 type, or a malformed line. `checkCompatibility(version)` tells whether a header's version can be read.
+
+## Live inspector
+
+To watch machines of a running app in the IDE instead of writing a file, use the
+[Live inspector](inspector.html): it streams the same records to the KStateMachine IDE plugin.

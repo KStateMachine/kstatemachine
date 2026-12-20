@@ -33,7 +33,13 @@ private val GOLDEN_V1_0 = listOf(
     """{"t":"hello","v":"1.0","appName":"app","clientVersion":"x"}""",
     """{"t":"welcome","v":"1.0","serverName":"plugin"}""",
     """{"t":"reject","reason":"version","supported":"1.x","hint":"update"}""",
+    """{"t":"gap","m":"m#1","fromSeq":1,"toSeq":9,"reason":"NOT_CONNECTED"}""",
+    """{"t":"detached","m":"m#1","reason":"MACHINE_RELEASED"}""",
 )
+
+/** Frame of a live stream, see [LiveProtocol]: records separated by `\n` */
+private const val GOLDEN_FRAME_V1_0 =
+    """{"t":"stopped","m":"m#1","seq":1,"ts":2}""" + "\n" + """{"t":"destroyed","m":"m#1","seq":2,"ts":3}"""
 
 class TraceFormatTest : FreeSpec({
     "golden 1.0 lines decode to the expected records" {
@@ -55,6 +61,26 @@ class TraceFormatTest : FreeSpec({
         GOLDEN_V1_0.forEach { line ->
             val record = TraceJsonLines.decode(line).shouldBeInstanceOf<DecodedLine.Record>().record
             TraceJsonLines.encode(record) shouldBe line
+        }
+    }
+
+    "live protocol frames" - {
+        "golden frame decodes to its records" {
+            LiveProtocol.decodeFrame(GOLDEN_FRAME_V1_0).map {
+                it.shouldBeInstanceOf<DecodedLine.Record>().record
+            } shouldContainExactly listOf(StoppedRecord("m#1", 1, 2), DestroyedRecord("m#1", 2, 3))
+        }
+
+        "frame round-trips" {
+            LiveProtocol.encodeFrame(listOf(StoppedRecord("m#1", 1, 2), DestroyedRecord("m#1", 2, 3))) shouldBe
+                    GOLDEN_FRAME_V1_0
+        }
+
+        "empty lines and CRLF are tolerated, broken lines are reported" {
+            val decoded = LiveProtocol.decodeFrame("\n{\"t\":\"stopped\",\"m\":\"m#1\",\"seq\":1,\"ts\":2}\r\n\nbroken\n")
+            decoded.size shouldBe 2
+            decoded[0].shouldBeInstanceOf<DecodedLine.Record>()
+            decoded[1].shouldBeInstanceOf<DecodedLine.Malformed>()
         }
     }
 

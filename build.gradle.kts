@@ -40,6 +40,7 @@ dependencies {
     dokka(project(":kstatemachine-coroutines"))
     dokka(project(":kstatemachine-serialization:"))
     dokka(project(":kstatemachine-trace-format"))
+    dokka(project(":kstatemachine-inspector"))
 }
 
 /**

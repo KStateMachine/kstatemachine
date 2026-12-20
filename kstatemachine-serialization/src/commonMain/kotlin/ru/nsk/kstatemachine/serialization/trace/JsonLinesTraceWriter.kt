@@ -32,36 +32,22 @@ import ru.nsk.kstatemachine.trace.format.*
 class JsonLinesTraceWriter(
     private val appName: String? = null,
     private val platform: String? = null,
-    private val mapper: TraceRecordMapper = TraceRecordMapper(),
+    mapper: TraceRecordMapper = TraceRecordMapper(),
     private val writeLine: (String) -> Unit,
 ) : Tracer {
     private var headerWritten = false
-
-    override fun onTrace(event: TraceEvent) {
+    private val recordTracer = TraceRecordTracer(mapper) { record ->
         writeHeaderOnce()
-        val record = try {
-            mapper.map(event)
-        } catch (_: Exception) {
-            val machineId = mapper.machineId(event.machine)
-            write(GapRecord(machineId, event.seq, event.seq, GapReason.CONVERSION_FAILED))
-            write(mapper.snapshot(event.machine, event.seq))
-            return
-        }
-        write(record)
+        writeLine(TraceJsonLines.encode(record))
     }
 
-    override fun onTracingDisabled(cause: Throwable) {
-        writeHeaderOnce()
-        mapper.knownMachines.values.forEach {
-            write(DetachedRecord(it, DetachReason.TRACER_FAILED, cause.toString()))
-        }
-    }
+    override fun onTrace(event: TraceEvent) = recordTracer.onTrace(event)
+
+    override fun onTracingDisabled(cause: Throwable) = recordTracer.onTracingDisabled(cause)
 
     private fun writeHeaderOnce() {
         if (headerWritten) return
         headerWritten = true
-        write(HeaderRecord(TRACE_FORMAT_VERSION, appName = appName, platform = platform))
+        writeLine(TraceJsonLines.encode(HeaderRecord(TRACE_FORMAT_VERSION, appName = appName, platform = platform)))
     }
-
-    private fun write(record: TraceRecord) = writeLine(TraceJsonLines.encode(record))
 }

@@ -142,6 +142,7 @@ fun main() = runBlocking {
 | [Persist & restore](https://kstatemachine.github.io/kstatemachine/pages/persistence.html) | Two strategies: **event recording** (full replay) or **state snapshot** (`captureSavedStateConfig`) — both serialisable via `kotlinx.serialization` |
 | [Testing helpers](https://kstatemachine.github.io/kstatemachine/pages/testing.html)       | `startFrom(state)` bypasses normal init, enabling focused unit tests                                                                                |
 | [Tracing](https://kstatemachine.github.io/kstatemachine/pages/tracing.html)               | Structured events about everything a machine does: for debugging, tests, and versioned `.ksmtrace` trace files                                     |
+| [Live inspector](https://kstatemachine.github.io/kstatemachine/pages/inspector.html)      | Streams traces of a running JVM/Android app to the IDE plugin (experimental)                                                                       |
 | [Library comparison](https://kstatemachine.github.io/kstatemachine/pages/comparison.html) | Side-by-side feature matrix vs FlowRedux, Tinder StateMachine, and Spring State Machine                                                            |
 
 ---
@@ -217,6 +218,9 @@ dependencies {
 
     // + kotlinx.serialization for state persistence and trace files (optional)
     implementation("io.github.nsk90:kstatemachine-serialization:<Tag>")
+
+    // + live inspector for the IDE plugin, debug builds only (optional, JVM/Android)
+    debugImplementation("io.github.nsk90:kstatemachine-inspector:<Tag>")
 }
 ```
 

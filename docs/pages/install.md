@@ -23,6 +23,8 @@ The library consists of the following components (artifacts):
 * `kstatemachine-trace-format` - (optional, comes with `kstatemachine-serialization`) data classes and reader for the
   versioned [trace file format](tracing.html#trace-files). Does not depend on `kstatemachine`, so tools can read traces
   without the library. Depends on **Kotlin Serialization library**.
+* `kstatemachine-inspector` - (optional, debug builds) streams traces of a running JVM or Android app to the IDE
+  plugin, see [Live inspector](inspector.html). Depends on **Kotlin Coroutines** and **Ktor client** libraries.
 
 Please note that starting from `v0.22.0` the library switched to **Kotlin Multiplatform** and artifact naming has
 changed.
