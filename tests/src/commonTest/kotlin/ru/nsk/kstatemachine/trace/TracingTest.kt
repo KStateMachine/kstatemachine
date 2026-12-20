@@ -30,6 +30,7 @@ import ru.nsk.kstatemachine.statemachine.*
 import ru.nsk.kstatemachine.testError
 import ru.nsk.kstatemachine.transition.onTriggered
 import ru.nsk.kstatemachine.visitors.structureHashCode
+import kotlin.coroutines.cancellation.CancellationException
 
 private class ConditionEvent(private val satisfied: Boolean) : ConditionalEvent {
     override suspend fun isSatisfied(machine: StateMachine) = satisfied
@@ -370,6 +371,21 @@ class TracingTest : FreeSpec({
                     }
                     machine.processEvent(SwitchEvent) shouldBe ProcessingResult.PROCESSED
                     machine.activeStates().map { it.name } shouldContainExactly listOf("state2")
+                }
+
+                "cancellation from the logger is not swallowed" {
+                    val tracer = Tracer { throw TestException("onTrace") }
+                    shouldThrow<CancellationException> {
+                        createTestStateMachine(
+                            coroutineStarterType,
+                            creationArguments = buildCreationArguments { this.tracer = tracer },
+                        ) {
+                            logger = StateMachine.Logger {
+                                if ("tracer failed" in it()) throw CancellationException("cancelled")
+                            }
+                            initialState("state1")
+                        }
+                    }
                 }
             }
 

@@ -28,6 +28,7 @@ import ru.nsk.kstatemachine.visitors.CheckMetaInfoStructureVisitor
 import ru.nsk.kstatemachine.visitors.CheckUniqueNamesVisitor
 import ru.nsk.kstatemachine.visitors.CleanupVisitor
 import ru.nsk.kstatemachine.visitors.checkNonBlankNames
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.reflect.KClass
 
 internal const val START_TRANSITION_NAME = "start transition"
@@ -84,13 +85,8 @@ internal class StateMachineImpl(
     private var _areListenersMuted = false
     override val areListenersMuted get() = _areListenersMuted
 
+    /** Tracer and tracing state, `null` without a tracer */
     internal val tracerGuard: TracerGuard? = creationArguments.tracer?.let { TracerGuard(it, this) }
-
-    /** Sequence number of the next trace event about this machine, whichever tracer receives it */
-    internal var nextTraceSeq = 0L
-
-    /** Why the last event was ignored, only for tracing. Set by [doProcessEvent] before it returns false. */
-    private var ignoreReason = IgnoreReason.NO_MATCHING_TRANSITION
 
     /** [DeferredEvent]s that are not ready yet, the oldest first */
     private val heldEvents = mutableListOf<EventAndArgument<*>>()
@@ -206,6 +202,8 @@ internal class StateMachineImpl(
         if (tracerGuard?.isEnabled != true) return
         val structure = try {
             Result.success(captureStructure())
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             Result.failure(t)
         }
@@ -384,7 +382,7 @@ internal class StateMachineImpl(
             }
             IGNORED -> {
                 log { "$this ignored ${step1Result.wrappedEventAndArgument.event::class.simpleName}" }
-                val reason = ignoreReason
+                val reason = tracerGuard?.ignoreReason ?: IgnoreReason.NO_MATCHING_TRANSITION
                 trace { m, seq, time ->
                     TraceEvent.EventIgnored(m, seq, time, step1Result.wrappedEventAndArgument, reason)
                 }
@@ -466,10 +464,10 @@ internal class StateMachineImpl(
      */
     private suspend fun <E : Event> doProcessEvent(eventAndArgument: EventAndArgument<E>): Boolean {
         val (event, argument) = eventAndArgument
-        ignoreReason = IgnoreReason.NO_MATCHING_TRANSITION
+        tracerGuard?.ignoreReason = IgnoreReason.NO_MATCHING_TRANSITION
         if (isFinished) {
             log { "$this is finished, skipping event ${event::class.simpleName}, with argument $argument" }
-            ignoreReason = IgnoreReason.MACHINE_FINISHED
+            tracerGuard?.ignoreReason = IgnoreReason.MACHINE_FINISHED
             return false
         }
 
@@ -477,7 +475,7 @@ internal class StateMachineImpl(
 
         if (event is ConditionalEvent && !event.isSatisfied(this)) {
             log { "$this rejected ${event::class.simpleName}, its condition is not satisfied" }
-            ignoreReason = IgnoreReason.CONDITION_NOT_SATISFIED
+            tracerGuard?.ignoreReason = IgnoreReason.CONDITION_NOT_SATISFIED
             return false
         }
 
