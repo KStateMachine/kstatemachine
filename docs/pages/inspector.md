@@ -81,22 +81,17 @@ The app and the viewer run on different devices, so tell the inspector where the
 * **Emulator**: `host = "10.0.2.2"` (the computer running the emulator).
 * **Device over USB**: keep the default host and forward the port with `adb reverse tcp:7381 tcp:7381`.
 
-Also make sure that the debug build can open the connection:
+The debug build needs the `android.permission.INTERNET` permission. The inspector is a plain JVM library, so it does
+not bring a manifest; add it to the debug manifest (`src/debug/AndroidManifest.xml`):
 
-* the app needs the `android.permission.INTERNET` permission (a library cannot add it for you);
-* the connection is not encrypted (`ws://`). Android 9+ blocks such connections by default, so allow them in the debug
-  build for the viewer host, with a debug-only
-  [network security config](https://developer.android.com/privacy-and-security/security-config):
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
+```
 
-  ```xml
-  <!-- src/debug/res/xml/network_security_config.xml -->
-  <network-security-config>
-      <domain-config cleartextTrafficPermitted="true">
-          <domain includeSubdomains="false">10.0.2.2</domain>
-          <domain includeSubdomains="false">127.0.0.1</domain>
-      </domain-config>
-  </network-security-config>
-  ```
+No network security config is needed: the connection is not encrypted (`ws://`), but Android's cleartext traffic
+setting applies only to HTTP clients that check it, and the inspector's client does not.
 
 ## Guarantees
 
