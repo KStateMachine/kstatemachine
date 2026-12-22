@@ -40,7 +40,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                api(libs.kotlinx.serialization.json)
+                api(libs.kotlinx.serialization.json.trace.format) // see the version catalog
             }
         }
 

@@ -137,7 +137,9 @@ Conditional transition targets are computed at runtime, so they are `null` in th
 * a state id is a path of names from the root machine, `traffic/red`; an unnamed state (or one whose name its
   siblings share) gets its index among siblings instead, `traffic/#2`;
 * a transition id is `<state id>@<name>`, or `<state id>@#<index>` for an unnamed transition;
-* the library's start and undo transitions have the reserved ids `<machine id>@#start` and `<machine id>@#undo`.
+* the library's start and undo transitions have the reserved ids `<root state id>@#start` and `<root state id>@#undo`,
+  where the root state id is the id of the machine's own state (`traffic@#start`), not the machine id of the records
+  (`traffic#1`).
   They are not listed in the structure.
 
 ## Trace files

@@ -72,6 +72,7 @@ class KStateMachineInspectorTest : FreeSpec({
         hello.appName shouldBe "test-app"
         hello.platform!! shouldContain "JVM"
         hello.libraryVersion.isNullOrBlank() shouldBe false
+        hello.pid shouldBe ProcessHandle.current().pid()
         inspector.closeAndWait()
         inspector.status shouldBe InspectorStatus.CLOSED
     }

@@ -12,6 +12,9 @@ kotlin-language = "2.2"
 
 coroutines = "1.11.0"
 serialization = "1.13.0"
+# trace-format declares the oldest version bundled by the supported IntelliJ platforms (2026.2: 1.9.0),
+# so the IDE plugin can use the platform's copy. Apps still resolve the newest version they use.
+serialization-trace-format = "1.9.0"
 ktor = "3.6.0"
 
 mockk = "1.14.13"
@@ -20,10 +23,13 @@ kotest = "6.2.7"
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+kotlinx-serialization-json-trace-format = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization-trace-format" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 ktor-client-websockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktor" }
 ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }
 ktor-server-websockets = { module = "io.ktor:ktor-server-websockets", version.ref = "ktor" }
+# only for the inspector-demo app: silences "no SLF4J providers" of Ktor
+slf4j-nop = { module = "org.slf4j:slf4j-nop", version = "2.0.17" }
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 kotest-framework-engine = { module = "io.kotest:kotest-framework-engine", version.ref = "kotest" }
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }

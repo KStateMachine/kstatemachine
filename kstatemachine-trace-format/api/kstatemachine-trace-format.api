@@ -507,19 +507,21 @@ public final class ru/nsk/kstatemachine/trace/format/HeaderRecord$Companion {
 
 public final class ru/nsk/kstatemachine/trace/format/HelloRecord : ru/nsk/kstatemachine/trace/format/TraceRecord {
 	public static final field Companion Lru/nsk/kstatemachine/trace/format/HelloRecord$Companion;
-	public fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/lang/String;
-	public final fun copy (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/nsk/kstatemachine/trace/format/HelloRecord;
-	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/HelloRecord;Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/HelloRecord;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun copy (Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lru/nsk/kstatemachine/trace/format/HelloRecord;
+	public static synthetic fun copy$default (Lru/nsk/kstatemachine/trace/format/HelloRecord;Lru/nsk/kstatemachine/trace/format/FormatVersion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lru/nsk/kstatemachine/trace/format/HelloRecord;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAppName ()Ljava/lang/String;
 	public final fun getClientVersion ()Ljava/lang/String;
 	public final fun getLibraryVersion ()Ljava/lang/String;
+	public final fun getPid ()Ljava/lang/Long;
 	public final fun getPlatform ()Ljava/lang/String;
 	public final fun getV ()Lru/nsk/kstatemachine/trace/format/FormatVersion;
 	public fun hashCode ()I

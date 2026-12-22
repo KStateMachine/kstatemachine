@@ -25,7 +25,7 @@ apiValidation {
     /**
      * Sub-projects that are excluded from API validation
      */
-    ignoredProjects.addAll(listOf("samples", "tests"))
+    ignoredProjects.addAll(listOf("samples", "tests", "inspector-demo"))
 
     /**
      * Set of annotations that exclude API from being public.

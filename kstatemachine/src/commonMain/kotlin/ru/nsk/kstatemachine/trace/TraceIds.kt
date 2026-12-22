@@ -40,7 +40,8 @@ val IState.traceId: String
  * Stable identifier of a transition: `<source state traceId>@<name>` for a named transition with a unique name
  * among the transitions of its source state, otherwise `<source state traceId>@#<index>` where index counts user
  * transitions of the source state in declaration order (library-generated transitions are not counted).
- * Library-generated start and undo transitions have ids `<machine traceId>@#start` and `<machine traceId>@#undo`.
+ * Library-generated start and undo transitions have ids `<machine traceId>@#start` and `<machine traceId>@#undo`, where
+ * the machine traceId is the id of the machine's own state (its root in [MachineStructure]).
  * Everything that happens while the machine starts (including the machine entering itself) has the start id.
  *
  * Example: `traffic/red@switch`, `traffic/red@#0`.

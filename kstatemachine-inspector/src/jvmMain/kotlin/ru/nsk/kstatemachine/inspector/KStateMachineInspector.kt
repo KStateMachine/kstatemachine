@@ -92,6 +92,7 @@ class KStateMachineInspector @VisibleForTesting constructor(
             platform = detectPlatform(),
             libraryVersion = BuildInfo.LIBRARY_VERSION,
             clientVersion = BuildInfo.LIBRARY_VERSION,
+            pid = detectPid(),
         )
         val transport = InspectorTransport(config, state, this.connector, hello) { status = it }
         transportJob = scope.launch { transport.run() }
@@ -164,6 +165,17 @@ class KStateMachineInspector @VisibleForTesting constructor(
 
     private companion object {
         val CLOSE_TIMEOUT = 2.seconds
+
+        /** `null` if the platform does not tell it */
+        fun detectPid(): Long? = try {
+            ProcessHandle.current().pid() // Java 9+, not on Android
+        } catch (_: Throwable) {
+            try {
+                (Class.forName("android.os.Process").getMethod("myPid").invoke(null) as Int).toLong()
+            } catch (_: Throwable) {
+                null
+            }
+        }
 
         fun detectPlatform(): String {
             val vmName = System.getProperty("java.vm.name").orEmpty()

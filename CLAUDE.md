@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Module Structure
 
-Seven Gradle subprojects:
+Gradle subprojects:
 
 - **`kstatemachine`** — core library. Zero dependencies: no Kotlin Coroutines, no Android SDK. Uses stdlib coroutine primitives only via `StdLibCoroutineAbstraction`. Entry point: `createStdLibStateMachine { }`.
 - **`kstatemachine-coroutines`** — adds full Kotlin Coroutines support. Entry point: `createStateMachine(scope) { }` (suspend). Provides `processEventByLaunch` / `processEventByAsync` and `StateMachineFlow` for `Flow`-based observation.
@@ -24,6 +24,7 @@ Seven Gradle subprojects:
 - **`kstatemachine-inspector`** — JVM/Android only. Streams traces of a running app to a viewer over WebSocket (`KStateMachineInspector`). Depends on serialization, coroutines and Ktor client.
 - **`tests`** — all integration/unit tests. Depends on all library modules (the inspector and its Ktor test server only in `jvmTest`). Uses Kotest + MockK. Only JVM target is run locally (other targets require platform toolchains).
 - **`samples`** — standalone usage examples, excluded from API validation.
+- **`inspector-demo`** — JVM app running several traced machines for trying the inspector and the IDE plugin (`./gradlew :inspector-demo:runJvm --args="--help"`), not published, excluded from API validation.
 
 All library versions live in the version catalog `gradle/libs.versions.toml`.
 

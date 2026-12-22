@@ -6,6 +6,7 @@ include(
     "kstatemachine-serialization",
     "kstatemachine-trace-format",
     "kstatemachine-inspector",
+    "inspector-demo",
     "samples",
     "tests",
 )

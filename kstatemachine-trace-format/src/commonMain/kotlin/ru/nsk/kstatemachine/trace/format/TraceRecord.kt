@@ -18,9 +18,10 @@ import kotlinx.serialization.Serializable
  * (increments by one per machine, a gap means lost records) and a timestamp [MachineRecord.ts] in microseconds since
  * the trace started.
  * State and transition ids are the library's `traceId` values, they match ids in [StateNodeRecord] and
- * [TransitionNodeRecord]. Two transition ids are reserved and have no node: `<machine id>@#start` (the machine starting,
- * including the machine entering itself) and `<machine id>@#undo` (the library's undo transition). Readers must tolerate any other id they cannot
- * find as well (for example after a gap).
+ * [TransitionNodeRecord]. Two transition ids are reserved and have no node: `<root id>@#start` (the machine starting,
+ * including the machine entering itself) and `<root id>@#undo` (the library's undo transition), where `<root id>` is
+ * [StartedRecord.root]'s id (`traffic@#start`), not the machine id [MachineRecord.m] (`traffic#1`). Readers must
+ * tolerate any other id they cannot find as well (for example after a gap).
  *
  * An `active` list contains all active states of the machine. A machine composed into it is listed as one state, its
  * own states are not: every machine has its own records (see [StartedRecord]).
@@ -60,6 +61,8 @@ data class HelloRecord(
     val platform: String? = null,
     val libraryVersion: String? = null,
     val clientVersion: String? = null,
+    /** Process id of the app, tells apart several running instances of one app */
+    val pid: Long? = null,
 ) : TraceRecord()
 
 /** Live stream handshake, server accepts the client. [v] is the version the server reads. */
