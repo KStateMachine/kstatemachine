@@ -1,5 +1,5 @@
 [versions]
-library = "0.40.0"
+library = "0.41.0"
 
 kotlin = "2.5.0"
 dokka = "2.3.0"
