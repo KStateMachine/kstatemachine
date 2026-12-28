@@ -29,7 +29,7 @@ ktor-client-websockets = { module = "io.ktor:ktor-client-websockets", version.re
 ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }
 ktor-server-websockets = { module = "io.ktor:ktor-server-websockets", version.ref = "ktor" }
 # only for the inspector-demo app: silences "no SLF4J providers" of Ktor
-slf4j-nop = { module = "org.slf4j:slf4j-nop", version = "2.0.17" }
+slf4j-nop = { module = "org.slf4j:slf4j-nop", version = "2.0.20" }
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 kotest-framework-engine = { module = "io.kotest:kotest-framework-engine", version.ref = "kotest" }
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
